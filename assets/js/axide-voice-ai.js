@@ -2894,18 +2894,17 @@
     "자모 모듈 조립·결합 구조": "Isometric Assembly",
     "X·Y·T 조립 퍼즐의 원형": "Origin of X·Y·T Puzzle",
     "보육시설 조립·착석 실증": "Real Preschool Field Test",
-    "Cogni-OS 가공 스튜디오 체험 (도면→G-code)": "Cogni-OS CAM Studio Demo (Blueprint → G-code)",
-    "🖥️ 도면 → G-code 가공 스튜디오 체험": "🖥️ Try Blueprint → G-code Studio Demo",
-    "Cogni-OS 가공 스튜디오 체험 — 프롬프트와 도면을 넣으면 3D 모델부터 G-code까지 생성됩니다": "Cogni-OS Studio Demo — Enter a prompt & blueprint to generate 3D solid & verified G-code",
-    "핵심 엔진 비공개 보호 모드 · 공개 샘플 즉시 실행": "IP-Protected Sandbox · Instant Public Sample Run",
-    "도면 투입 & G-code 생성 →": "Run Blueprint & G-code →",
-    "샘플 도면 바로 실행:": "Quick Sample Run:",
-    "📐 01. L-브래킷 (3축 밀링 G-code)": "📐 01. L-Bracket (3-Axis Mill G-code)",
-    "⚙️ 02. 자리파기 플랜지 (PCD 4홀 G-code)": "⚙️ 02. C'Bore Flange (PCD 4-Hole G-code)",
-    "🧩 03. AL7075 포켓 플레이트 (황·정삭 G-code)": "🧩 03. AL7075 Pocket Plate (G-code)",
-    "🖥️ 도면 투입 → 3D 검증 → G-code 생성 스튜디오 체험하기 ↗": "🖥️ Launch Blueprint → 3D Check → G-code Studio Demo ↗",
+    "Cogni-OS 가공 스튜디오 체험 (도면→G-code)": "Cogni-OS CAM Studio (Blueprint → G-code)",
+    "도면 → G-code 가공 스튜디오": "Blueprint → G-code CAM Studio",
+    "작업 프롬프트와 도면 투입 시 3D 솔리드 검증부터 CNC G-code까지 산출됩니다": "Enter a prompt & blueprint to verify 3D solid geometry and output CNC G-code",
+    "스튜디오 실행 →": "Launch Studio →",
+    "공개 샘플 도면:": "Sample Blueprints:",
+    "DWG-01 · 정밀 L-브래킷": "DWG-01 · Precision L-Bracket",
+    "DWG-02 · 카운터보어 플랜지": "DWG-02 · Counterbored Flange",
+    "DWG-03 · AL7075 포켓 플레이트": "DWG-03 · AL7075 Pocket Plate",
+    "도면 → 3D 검증 → G-code 스튜디오 실행 ↗": "Launch Blueprint → 3D Check → G-code Studio ↗",
     "가공 스튜디오 공개 데모 열기 ↗": "Open CAM Studio Demo ↗",
-    "도면 → 3D → G-code 스튜디오 체험하기 ↗": "Try Blueprint → 3D → G-code Studio ↗"
+    "도면 → 3D → G-code 스튜디오 실행 ↗": "Launch Blueprint → 3D → G-code Studio ↗"
   };
 
   function loadEnCache() {

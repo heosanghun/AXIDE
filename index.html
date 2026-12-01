@@ -222,8 +222,8 @@
                         <img src="assets/images/section/hero-factory-vault-passport.jpg?v=20261105v116" alt="AXIDE / Cogni-OS — 도면은 공장 안에, 부품은 여권과 함께: 협력사 폐쇄망(원본 도면·Cogni-OS GPU 워크스테이션·로컬 추론·검사 기록·전자서명)과 원청(실물 부품·부품여권 발송 및 검증)" style="width: 100%; height: auto; display: block;" decoding="async">
                     </div>
                     <div class="bot-btns effectFade fadeRotateX">
-                        <a href="cogni-studio-demo.html?run=1" class="tf-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); border-color: rgba(125, 211, 252, 0.55); color: #fff;">
-                            🖥️ 도면 → G-code 가공 스튜디오 체험
+                        <a href="cogni-studio-demo.html?run=1" class="tf-btn">
+                            도면 → G-code 가공 스튜디오
                         </a>
                         <a href="service-single.html" class="tf-btn">
                             방산 부품 여권 &amp; 하드웨어 보기
@@ -234,27 +234,27 @@
                     </div>
 
                     <!-- Interactive Prompt + Blueprint -> 3D -> G-code Sandbox Launcher -->
-                    <div class="effectFade fadeUp" style="max-width: 900px; margin: 26px auto 0; padding: 18px 22px; border-radius: 20px; background: linear-gradient(145deg, rgba(8, 15, 30, 0.94), rgba(15, 23, 42, 0.92)); border: 1px solid rgba(56, 189, 248, 0.42); box-shadow: 0 20px 48px rgba(2, 6, 23, 0.58); text-align: left;">
-                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                            <span style="font-size: 12.5px; font-weight: 800; color: #38bdf8; display: inline-flex; align-items: center; gap: 7px;">
-                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);"></span>
-                                Cogni-OS 가공 스튜디오 체험 — 프롬프트와 도면을 넣으면 3D 모델부터 G-code까지 생성됩니다
+                    <div class="effectFade fadeUp" style="max-width: 900px; margin: 28px auto 0; padding: 18px 20px; border-radius: 12px; background: #0c0e12; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45); text-align: left;">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 pb-1">
+                            <span style="font-size: 12.5px; font-weight: 600; color: #f1f5f9; display: inline-flex; align-items: center; gap: 8px; letter-spacing: -0.01em;">
+                                <span style="font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10.5px; font-weight: 600; color: #cbd5e1; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 4px; padding: 2px 7px;">CAM STUDIO</span>
+                                작업 프롬프트와 도면 투입 시 3D 솔리드 검증부터 CNC G-code까지 산출됩니다
                             </span>
-                            <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">핵심 엔진 비공개 보호 모드 · 공개 샘플 즉시 실행</span>
+                            <span style="font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; color: #9ca3af;">SANDBOX · OUTBOUND 0B</span>
                         </div>
-                        <form action="cogni-studio-demo.html" method="get" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap" style="background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 14px; padding: 6px 8px 6px 14px;">
+                        <form action="cogni-studio-demo.html" method="get" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap" style="background: #13161d; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; padding: 5px 6px 5px 12px;">
                             <input type="hidden" name="sample" value="bracket">
                             <input type="hidden" name="run" value="1">
-                            <input type="text" name="q" placeholder="프롬프트 입력 · 예) 브래킷 도면 치수를 검증하고 알루미늄 A6061 밀링 G-code를 생성해 줘" style="flex: 1; min-width: 180px; border: 0; outline: 0; background: transparent; color: #f8fafc; font-size: 13.5px; padding: 6px 4px;">
-                            <button type="submit" style="border: 0; border-radius: 10px; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #ffffff; font-size: 13px; font-weight: 800; padding: 9px 18px; white-space: nowrap; cursor: pointer;">
-                                도면 투입 &amp; G-code 생성 →
+                            <input type="text" name="q" placeholder="작업 지시 입력 — 예: L-브래킷 도면 치수를 대조하고 알루미늄 A6061 3축 밀링 G-code 산출" style="flex: 1; min-width: 180px; border: 0; outline: 0; background: transparent; color: #f8fafc; font-size: 13.5px; padding: 6px 4px;">
+                            <button type="submit" style="border: 1px solid #f8fafc; border-radius: 6px; background: #f8fafc; color: #0c0e12; font-size: 12.5px; font-weight: 700; padding: 8px 16px; white-space: nowrap; cursor: pointer;">
+                                스튜디오 실행 →
                             </button>
                         </form>
                         <div class="d-flex align-items-center flex-wrap gap-2 mt-2 pt-1">
-                            <span style="font-size: 11.5px; color: #94a3b8; font-weight: 700;">샘플 도면 바로 실행:</span>
-                            <a href="cogni-studio-demo.html?sample=bracket&amp;run=1" style="font-size: 11.5px; font-weight: 700; color: #e2e8f0; background: rgba(30, 41, 59, 0.88); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px; padding: 4px 12px; text-decoration: none;">📐 01. L-브래킷 (3축 밀링 G-code)</a>
-                            <a href="cogni-studio-demo.html?sample=flange&amp;run=1" style="font-size: 11.5px; font-weight: 700; color: #e2e8f0; background: rgba(30, 41, 59, 0.88); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px; padding: 4px 12px; text-decoration: none;">⚙️ 02. 자리파기 플랜지 (PCD 4홀 G-code)</a>
-                            <a href="cogni-studio-demo.html?sample=pocket&amp;run=1" style="font-size: 11.5px; font-weight: 700; color: #e2e8f0; background: rgba(30, 41, 59, 0.88); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px; padding: 4px 12px; text-decoration: none;">🧩 03. AL7075 포켓 플레이트 (황·정삭 G-code)</a>
+                            <span style="font-size: 11.5px; color: #9ca3af; font-weight: 500;">공개 샘플 도면:</span>
+                            <a href="cogni-studio-demo.html?sample=bracket&amp;run=1" style="font-size: 11.5px; font-weight: 600; color: #d1d5db; background: #161922; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px; padding: 4px 10px; text-decoration: none;">DWG-01 · 정밀 L-브래킷</a>
+                            <a href="cogni-studio-demo.html?sample=flange&amp;run=1" style="font-size: 11.5px; font-weight: 600; color: #d1d5db; background: #161922; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px; padding: 4px 10px; text-decoration: none;">DWG-02 · 카운터보어 플랜지</a>
+                            <a href="cogni-studio-demo.html?sample=pocket&amp;run=1" style="font-size: 11.5px; font-weight: 600; color: #d1d5db; background: #161922; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px; padding: 4px 10px; text-decoration: none;">DWG-03 · AL7075 포켓 플레이트</a>
                         </div>
                     </div>
                 </div>
@@ -2244,7 +2244,7 @@
         draw(+r.value);
     })();
     </script>
-    <script src="assets/js/axide-voice-ai.js?v=20261201_studio_v1"></script>
+    <script src="assets/js/axide-voice-ai.js?v=20261202_studio_v2"></script>
 
 </body>
 
