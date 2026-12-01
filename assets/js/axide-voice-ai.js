@@ -20,6 +20,7 @@
     "bio-research.html": "바이오·신물질 연구 (Nature Biotech & 국가과학자 교신)",
     "service.html": "솔루션 (Cogni-OS 아키텍처 & 하드웨어)",
     "service-single.html": "방산 부품 여권 (Part Passport v1) 상세",
+    "cogni-studio-demo.html": "Cogni-OS 가공 스튜디오 체험 (도면 → 3D → G-code)",
     "work.html": "실증사례 (공급계약 & 5단계 진화 로드맵)",
     "work-single.html": "아주산업 1호 계약 & 3D 도면 복원 실측",
     "blog-standard.html": "기술·규제 백서 (표준형)",
@@ -655,6 +656,16 @@
         action: {
           type: document.querySelector("#axide-ci-philosophy") ? "scroll" : "navigate",
           target: document.querySelector("#axide-ci-philosophy") ? "#axide-ci-philosophy" : "ci-philosophy.html"
+        }
+      };
+    }
+    if (/g-?code|지코드|가공\s*스튜디오|스튜디오\s*체험|도면\s*체험/.test(lower)) {
+      return {
+        clipKey: "service_intro",
+        reply: "프롬프트 입력과 도면 투입만으로 3D 형상 복원, 치수 대조 검사, 가상 절삭 검증 및 G-code 생성까지 체험할 수 있는 Cogni-OS 가공 스튜디오 공개 데모 화면으로 이동합니다.",
+        action: {
+          type: "navigate",
+          target: "cogni-studio-demo.html?run=1"
         }
       };
     }
@@ -2882,7 +2893,19 @@
     "한글 28자모 3D 렌더링": "28-Jamo 3D Rendering",
     "자모 모듈 조립·결합 구조": "Isometric Assembly",
     "X·Y·T 조립 퍼즐의 원형": "Origin of X·Y·T Puzzle",
-    "보육시설 조립·착석 실증": "Real Preschool Field Test"
+    "보육시설 조립·착석 실증": "Real Preschool Field Test",
+    "Cogni-OS 가공 스튜디오 체험 (도면→G-code)": "Cogni-OS CAM Studio Demo (Blueprint → G-code)",
+    "🖥️ 도면 → G-code 가공 스튜디오 체험": "🖥️ Try Blueprint → G-code Studio Demo",
+    "Cogni-OS 가공 스튜디오 체험 — 프롬프트와 도면을 넣으면 3D 모델부터 G-code까지 생성됩니다": "Cogni-OS Studio Demo — Enter a prompt & blueprint to generate 3D solid & verified G-code",
+    "핵심 엔진 비공개 보호 모드 · 공개 샘플 즉시 실행": "IP-Protected Sandbox · Instant Public Sample Run",
+    "도면 투입 & G-code 생성 →": "Run Blueprint & G-code →",
+    "샘플 도면 바로 실행:": "Quick Sample Run:",
+    "📐 01. L-브래킷 (3축 밀링 G-code)": "📐 01. L-Bracket (3-Axis Mill G-code)",
+    "⚙️ 02. 자리파기 플랜지 (PCD 4홀 G-code)": "⚙️ 02. C'Bore Flange (PCD 4-Hole G-code)",
+    "🧩 03. AL7075 포켓 플레이트 (황·정삭 G-code)": "🧩 03. AL7075 Pocket Plate (G-code)",
+    "🖥️ 도면 투입 → 3D 검증 → G-code 생성 스튜디오 체험하기 ↗": "🖥️ Launch Blueprint → 3D Check → G-code Studio Demo ↗",
+    "가공 스튜디오 공개 데모 열기 ↗": "Open CAM Studio Demo ↗",
+    "도면 → 3D → G-code 스튜디오 체험하기 ↗": "Try Blueprint → 3D → G-code Studio ↗"
   };
 
   function loadEnCache() {

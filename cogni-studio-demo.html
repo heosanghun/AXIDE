@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXIDE · Cogni-OS 가공 스튜디오 (도면 → 3D → G-code 공개 체험 데모)</title>
+<meta name="description" content="프롬프트 입력과 기계 도면 투입만으로 3D 형상 복원, 치수 대조 검사, 가상 절삭 검증 및 G-code 생성까지 이어지는 AXIDE Cogni-OS 가공 스튜디오 공개 체험 데모입니다.">
+<link rel="icon" type="image/png" href="assets/images/logo/axide-emblem.png?v=20261105v99">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --surface-2: #f8f9fb; --ink: #0d1726; --ink-2: #3d4758; --muted: #6b7486;
+  --line: #e2e6ed; --line-2: #cfd5df; --brand: #070e1c; --brand-2: #0f1d35; --accent: #1f5fd6; --accent-soft: #e8effc;
+  --ok: #0b7d5f; --ok-soft: #e4f4ee; --warn: #9a5b00; --warn-soft: #fbf1df; --bad: #b42e27; --bad-soft: #fbe9e7;
+  --code-bg: #0d1320; --code-ink: #e2e8f0;
+  --shadow: 0 2px 6px rgba(13, 23, 38, .06), 0 8px 24px rgba(13, 23, 38, .06);
+  --font: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "D2Coding", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #080d17; --surface: #101827; --surface-2: #0c1320; --ink: #eef2f8; --ink-2: #c5d0e0; --muted: #8b97ad;
+  --line: #1e2c44; --line-2: #2b3d5b; --brand: #050912; --brand-2: #0c1629; --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.14);
+  --ok: #34d399; --ok-soft: rgba(16, 185, 129, 0.14); --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.14); --bad: #f87171; --bad-soft: rgba(239, 68, 68, 0.14);
+  --code-bg: #060a12; --code-ink: #e2e8f0;
+  --shadow: 0 4px 16px rgba(0, 0, 0, .35), 0 12px 36px rgba(0, 0, 0, .28);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14.5px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+button, select, input, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); text-decoration: none; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Top Header (Sanitized: Zero manual / internal lab / account exposure) */
+header.studio-top {
+  min-height: 64px; background: var(--brand); color: #e9eef7;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  display: flex; align-items: center; gap: 14px; padding: 10px 22px;
+  position: sticky; top: 0; z-index: 50; flex-wrap: wrap;
+}
+.brand-group { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+.brand-home {
+  display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none;
+  padding: 5px 10px 5px 6px; border-radius: 10px; transition: background .15s;
+}
+.brand-home:hover { background: rgba(255, 255, 255, .08); }
+.brand-home img { width: 30px; height: 30px; object-fit: contain; display: block; }
+.brand-home b { font-size: 16.5px; font-weight: 800; letter-spacing: .02em; }
+.brand-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, .22); }
+.brand-sub { color: #93c5fd; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.top-grow { flex: 1; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px;
+  border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, .16); color: #d6deeb; white-space: nowrap;
+  background: rgba(15, 23, 42, 0.65);
+}
+.status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .2); }
+.top-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px;
+  border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .05);
+  cursor: pointer; transition: all .16s ease; white-space: nowrap;
+}
+.top-btn:hover { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(56, 189, 248, .55); }
+.top-btn.cta {
+  background: linear-gradient(135deg, #0284c7, #2563eb); border-color: rgba(125, 211, 252, .6); color: #fff;
+}
+.top-btn.cta:hover { filter: brightness(1.08); }
+.header-lang-wrap {
+  display: inline-flex; align-items: center; background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px; padding: 2px;
+}
+.header-lang-wrap button {
+  border: 0; background: transparent; color: #94a3b8; font-size: 11.5px; font-weight: 800;
+  padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all .15s;
+}
+.header-lang-wrap button.active { background: #38bdf8; color: #06101e; }
+
+/* Security Notice Bar */
+.ip-shield-bar {
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.12));
+  border-bottom: 1px solid var(--line); padding: 9px 22px; font-size: 12.5px; color: var(--ink-2);
+  display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; flex-wrap: wrap;
+}
+.ip-shield-bar strong { color: var(--ink); }
+
+/* Layout Frame */
+.studio-frame {
+  display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: calc(100vh - 104px);
+}
+aside.studio-side {
+  border-right: 1px solid var(--line); background: var(--surface); padding: 18px 14px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.side-title { font-size: 11.5px; font-weight: 800; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin: 4px 6px 0; }
+.sample-nav-list { display: flex; flex-direction: column; gap: 8px; }
+.sample-nav-item {
+  display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center;
+  padding: 9px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface-2); transition: all .16s ease; text-align: left;
+}
+.sample-nav-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+.sample-nav-item.active {
+  background: var(--accent-soft); border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.sample-nav-item img {
+  width: 52px; height: 42px; object-fit: contain; background: #fff;
+  border-radius: 7px; border: 1px solid var(--line); padding: 2px;
+}
+.sample-nav-item .nm { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.sample-nav-item .mt { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.side-info-box {
+  margin-top: auto; padding: 14px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; color: var(--muted); line-height: 1.55;
+}
+.side-info-box b { color: var(--ink); display: block; margin-bottom: 4px; font-size: 12.5px; }
+
+main.studio-main { padding: 24px 28px 48px; min-width: 0; }
+.studio-wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+/* Card Base */
+.st-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
+}
+.st-card-hd {
+  display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.st-card-hd h2 { margin: 0; font-size: 15.5px; font-weight: 800; }
+.st-card-hd .sub { color: var(--muted); font-size: 12.5px; }
+.st-card-bd { padding: 20px; }
+
+/* Step 1: Prompt + Blueprint Input Console */
+.composer-grid {
+  display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 20px; align-items: stretch;
+}
+.prompt-box {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  background: var(--surface-2); border: 1.5px solid var(--line-2); border-radius: 14px; padding: 16px;
+}
+.prompt-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.prompt-label {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12.5px; font-weight: 800; color: var(--accent);
+}
+.prompt-textarea {
+  width: 100%; min-height: 68px; resize: vertical; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface); padding: 11px 13px;
+  font-size: 14.5px; line-height: 1.5; outline: none;
+}
+.prompt-textarea:focus { border-color: var(--accent); }
+.preset-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.preset-chip {
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2);
+  border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s; text-align: left;
+}
+.preset-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.dropzone-box {
+  border: 1.5px dashed var(--line-2); border-radius: 14px; padding: 18px;
+  background: var(--surface-2); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: 8px;
+  cursor: pointer; transition: all .16s ease; position: relative;
+}
+.dropzone-box:hover, .dropzone-box.dragover { border-color: var(--accent); background: var(--accent-soft); }
+.dropzone-thumb {
+  height: 86px; max-width: 100%; object-fit: contain; background: #fff;
+  border-radius: 8px; border: 1px solid var(--line); padding: 4px;
+}
+.run-action-bar {
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.btn-run-studio {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  height: 46px; padding: 0 26px; border-radius: 12px; border: 0; cursor: pointer;
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #fff;
+  font-size: 15px; font-weight: 800; box-shadow: 0 10px 24px rgba(37, 99, 235, .32);
+  transition: transform .15s ease, filter .15s ease;
+}
+.btn-run-studio:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.btn-run-studio:disabled { opacity: .6; cursor: wait; transform: none; }
+
+/* 4-Stage Pipeline Bar */
+.pipeline-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.pipe-step {
+  display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); transition: all .2s;
+}
+.pipe-step .num-circle {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 800; border: 1.5px solid var(--line-2); color: var(--muted); flex-shrink: 0;
+}
+.pipe-step.active { border-color: var(--accent); background: var(--accent-soft); }
+.pipe-step.active .num-circle { border-color: var(--accent); color: var(--accent); animation: pulseRing 1.1s infinite; }
+.pipe-step.done { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.pipe-step.done .num-circle { background: var(--ok); border-color: var(--ok); color: #051b14; }
+.pipe-step b { display: block; font-size: 13px; line-height: 1.25; }
+.pipe-step span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+@keyframes pulseRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, .4); }
+  50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+}
+
+/* AI Prompt Answer Banner */
+.ai-reply-card {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start;
+  padding: 18px 20px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.11), rgba(16, 185, 129, 0.08));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.ai-avatar {
+  width: 38px; height: 38px; border-radius: 11px; background: #0b1528;
+  border: 1px solid rgba(56, 189, 248, 0.45); display: grid; place-items: center;
+}
+.ai-avatar img { width: 24px; height: 24px; object-fit: contain; }
+.ai-q-tag { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+.ai-a-text { font-size: 14px; color: var(--ink); line-height: 1.62; }
+
+/* Verdict & KPIs */
+.verdict-banner {
+  display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;
+  padding: 18px 22px; border-radius: 14px; background: var(--ok-soft);
+  border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent);
+}
+.verdict-banner h3 { margin: 0 0 4px; font-size: 17.5px; font-weight: 800; color: var(--ok); }
+.verdict-banner p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(115px, 1fr)); gap: 10px; }
+.kpi-box { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; }
+.kpi-box span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+.kpi-box b { display: block; font-size: 14.5px; font-weight: 800; margin-top: 2px; }
+
+/* 2 Panes: 2D Blueprint vs Interactive 3D Canvas */
+.dual-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.pane-stage {
+  height: 390px; background: #ffffff; display: grid; place-items: center;
+  position: relative; overflow: hidden; cursor: zoom-in;
+}
+.pane-stage img { width: 100%; height: 100%; object-fit: contain; padding: 12px; display: block; }
+.pane-hint {
+  position: absolute; right: 12px; bottom: 10px; font-size: 11.5px; font-weight: 600;
+  background: rgba(15, 23, 42, 0.82); color: #e2e8f0; padding: 4px 10px; border-radius: 999px;
+}
+.canvas-3d-wrap {
+  height: 390px; position: relative; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #1a2740 0%, #090f1c 78%);
+}
+:root:not([data-theme="dark"]) .canvas-3d-wrap {
+  background: radial-gradient(circle at 50% 35%, #eef3fb 0%, #dce5f2 82%);
+}
+.canvas-3d-wrap canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.canvas-3d-wrap canvas:active { cursor: grabbing; }
+.viewer-toolbar { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 3; }
+.viewer-toolbar button {
+  height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line-2);
+  background: color-mix(in srgb, var(--surface) 88%, transparent); font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.viewer-toolbar button.active { border-color: var(--accent); color: var(--accent); }
+
+/* Check Table */
+table.st-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.st-table th {
+  text-align: left; font-weight: 700; color: var(--muted); font-size: 12px;
+  padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2);
+}
+table.st-table td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.st-table tr:last-child td { border-bottom: 0; }
+.pass-pill {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800;
+  color: var(--ok); background: var(--ok-soft); padding: 3px 10px; border-radius: 999px;
+}
+
+/* G-code & CAM Section */
+.cam-controls {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+}
+.cam-field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.cam-field select {
+  width: 100%; height: 38px; border-radius: 9px; border: 1px solid var(--line-2);
+  background: var(--surface); padding: 0 10px; font-weight: 600;
+}
+.cam-visual-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; margin-top: 16px; }
+.cam-sim-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cam-sim-box {
+  border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.cam-sim-box img, .cam-sim-box svg { width: 100%; height: 210px; object-fit: contain; display: block; background: #fff; }
+.cam-sim-cap {
+  padding: 7px 10px; font-size: 11.5px; font-weight: 700; color: #334155;
+  background: #f8fafc; border-top: 1px solid #e2e8f0; text-align: center;
+}
+.gcode-viewer {
+  margin-top: 16px; border-radius: 14px; overflow: hidden;
+  border: 1px solid #1e293b; background: var(--code-bg); color: var(--code-ink);
+}
+.gcode-topbar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 10px 16px; background: #0f172a; border-bottom: 1px solid #1e293b; font-size: 12.5px;
+}
+.gcode-pre {
+  margin: 0; padding: 14px 18px; font: 12.5px/1.62 var(--mono);
+  max-height: 290px; overflow-y: auto; white-space: pre; color: #cbd5e1;
+}
+.approve-bar {
+  margin-top: 14px; padding: 14px 16px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.approve-bar label { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.approve-bar input[type="checkbox"] { width: 17px; height: 17px; accent-color: #0284c7; cursor: pointer; }
+.btn-dl-nc {
+  display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 18px;
+  border-radius: 10px; border: 0; font-size: 13px; font-weight: 800; cursor: pointer;
+  background: var(--ok); color: #041f17; transition: all .15s;
+}
+.btn-dl-nc:disabled { opacity: .38; cursor: not-allowed; }
+
+/* Lightbox */
+.demo-lightbox {
+  position: fixed; inset: 0; z-index: 100; background: rgba(4, 8, 18, .88);
+  display: none; place-items: center; padding: 24px; cursor: zoom-out;
+}
+.demo-lightbox.open { display: grid; }
+.demo-lightbox img { max-width: 94vw; max-height: 88vh; background: #fff; border-radius: 12px; padding: 10px; }
+
+/* Toast Banner */
+.airgap-toast {
+  display: none; margin-top: 12px; padding: 12px 16px; border-radius: 11px;
+  background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  color: var(--ink); font-size: 13px; line-height: 1.55;
+}
+.airgap-toast.show { display: block; }
+
+@media (max-width: 1080px) {
+  .studio-frame { grid-template-columns: 1fr; }
+  aside.studio-side { border-right: 0; border-bottom: 1px solid var(--line); }
+  .sample-nav-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .side-info-box { display: none; }
+  .composer-grid, .dual-panes, .cam-visual-grid, .verdict-banner { grid-template-columns: 1fr; }
+  .pipeline-grid { grid-template-columns: 1fr 1fr; }
+  .kpi-strip { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  main.studio-main { padding: 16px 14px 36px; }
+  .sample-nav-list, .pipeline-grid, .cam-controls, .cam-sim-pair { grid-template-columns: 1fr; }
+  .brand-sub, .status-pill.hide-mobile { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="studio-top">
+  <div class="brand-group">
+    <a class="brand-home" href="index.html" title="AXIDE 공식 홈페이지 메인으로 이동">
+      <img src="assets/images/logo/axide-emblem.png?v=20261105v99" alt="AXIDE">
+      <b>AXIDE · Cogni-OS</b>
+    </a>
+    <span class="brand-sep"></span>
+    <span class="brand-sub">도면 → 3D → G-code 가공 스튜디오 (공개 체험관)</span>
+  </div>
+  <div class="top-grow"></div>
+  <span class="status-pill hide-mobile" title="실제 납품 장비는 공장 폐쇄망 내부에서만 작동하며 외부 전송이 0 Byte입니다">
+    <i class="dot"></i>사내 폐쇄망 전용 · 외부 전송 0 Byte
+  </span>
+  <div class="header-lang-wrap axide-no-i18n notranslate" role="group" aria-label="언어 전환">
+    <button type="button" data-axide-lang-btn="ko" class="active" onclick="if(window.setAxideLanguage)window.setAxideLanguage('ko')">한국어</button>
+    <button type="button" data-axide-lang-btn="en" onclick="if(window.setAxideLanguage)window.setAxideLanguage('en')">EN</button>
+  </div>
+  <button type="button" class="top-btn" id="themeToggleBtn" title="밝은 화면 / 어두운 화면 전환">☀️ 라이트/다크</button>
+  <a href="index.html" class="top-btn">← 홈페이지 메인</a>
+  <a href="contact.html" class="top-btn cta">1시간 현장 데모 신청 →</a>
+</header>
+
+<div class="ip-shield-bar">
+  <span>🛡️ <strong>핵심 기술 보호 안내:</strong> 본 웹 체험관은 핵심 추론·기하 엔진 코드와 내부 운영 매뉴얼을 일절 노출하지 않는 <strong>공개 샘플 전용 샌드박스</strong>입니다. 프롬프트 입력과 샘플 도면 투입 시 실제 현장 스튜디오와 동일한 결과 흐름(3D 형상 · 검사표 · G-code)을 체험하실 수 있습니다.</span>
+</div>
+
+<div class="studio-frame">
+  <!-- Left Sidebar: 3 Public Sample Drawings -->
+  <aside class="studio-side">
+    <div class="side-title">공개 체험용 샘플 도면 (3종)</div>
+    <div class="sample-nav-list" id="sampleNavList"></div>
+
+    <div class="side-info-box">
+      <b>🔒 귀사 실제 도면 테스트 안내</b>
+      공개 웹사이트에서는 방문자 도면의 기밀 보호를 위해 파일을 외부 서버로 업로드하지 않습니다.<br><br>
+      귀사의 실제 방산·제조 도면(PDF · DWG/DXF · STEP) 판독 및 G-code 생성은 <strong>상자 2개로 방문 설치하는 1시간 현장 폐쇄망 데모</strong>에서 즉시 확인하실 수 있습니다.
+    </div>
+  </aside>
+
+  <!-- Main Studio Workspace -->
+  <main class="studio-main">
+    <div class="studio-wrap">
+
+      <!-- 1. Prompt + Blueprint Intake Console -->
+      <section class="st-card">
+        <div class="st-card-hd">
+          <h2>STEP 1 · 작업 프롬프트 입력 &amp; 기계 도면 투입</h2>
+          <span class="sub">예시 프롬프트를 누르거나 직접 입력한 뒤 실행 버튼을 눌러 보세요</span>
+        </div>
+        <div class="st-card-bd">
+          <div class="composer-grid">
+            <div class="prompt-box">
+              <div>
+                <div class="prompt-label">
+                  <span>💬 Cogni-AI 작업 지시 프롬프트</span>
+                  <span style="font-size: 11.5px; color: var(--muted); font-weight: 600;">온디바이스 로컬 추론 시뮬레이션</span>
+                </div>
+                <textarea id="promptInput" class="prompt-textarea" placeholder="예: 첨부한 브래킷 도면의 치수를 검증하고 알루미늄 A6061 3축 밀링 G-code를 생성해 줘"></textarea>
+              </div>
+              <div>
+                <div style="font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 6px;">원클릭 예시 프롬프트:</div>
+                <div class="preset-chips" id="presetChips"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="dropzone-box" id="dropzoneBox" tabindex="0" role="button" aria-label="도면 파일 선택 또는 샘플 변경">
+                <img id="selectedThumb" class="dropzone-thumb" src="assets/images/studio-demo/sample-bracket.png" alt="선택된 샘플 도면">
+                <div style="font-size: 14px; font-weight: 800; color: var(--ink);" id="selectedTitle">01. L-브래킷 (80×50×60 mm)</div>
+                <div style="font-size: 12px; color: var(--muted);">좌측 샘플 도면을 바꾸거나 내 도면 파일을 끌어다 놓아 보세요 (외부 전송 없음)</div>
+                <input type="file" id="localFileInput" accept="image/*,.pdf,.dxf,.step,.stp" hidden>
+              </div>
+              <div id="airgapToast" class="airgap-toast"></div>
+            </div>
+          </div>
+
+          <div class="run-action-bar">
+            <div style="font-size: 13px; color: var(--muted);">
+              선택 도면: <strong id="selectedMetaLabel" style="color: var(--ink);">L-BRACKET · 80 × 50 × 60 mm · 관통홀 3개</strong>
+            </div>
+            <button type="button" class="btn-run-studio" id="runStudioBtn">
+              <span>▶ 도면 판독 · 3D 복원 · G-code 생성 실행</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 4-Stage Live Pipeline -->
+      <section class="st-card">
+        <div class="st-card-bd" style="padding: 16px 20px;">
+          <div class="pipeline-grid" id="pipelineGrid">
+            <div class="pipe-step done" data-step="0">
+              <div class="num-circle">01</div>
+              <div><b>빠른 도면 선별</b><span id="pipeSub0">투영 뷰 · 치수선 확인 완료</span></div>
+            </div>
+            <div class="pipe-step done" data-step="1">
+              <div class="num-circle">02</div>
+              <div><b>치수 판독 &amp; 프롬프트 해석</b><span id="pipeSub1">도면 치수 추출 완료</span></div>
+            </div>
+            <div class="pipe-step done" data-step="2">
+              <div class="num-circle">03</div>
+              <div><b>3D 솔리드 &amp; 계산 검사</b><span id="pipeSub2">기하 대조 일치 통과</span></div>
+            </div>
+            <div class="pipe-step done" data-step="3">
+              <div class="num-circle">04</div>
+              <div><b>가상 절삭 &amp; G-code 생성</b><span id="pipeSub3">과삭 0.000 mm 검증 완료</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Results Container -->
+      <div id="studioResultArea" style="display: flex; flex-direction: column; gap: 18px;">
+
+        <!-- AI Prompt Briefing -->
+        <div class="ai-reply-card">
+          <div class="ai-avatar">
+            <img src="assets/images/logo/axide-emblem.png?v=20261105v99" alt="Cogni-AI">
+          </div>
+          <div>
+            <div class="ai-q-tag" id="aiPromptEcho"></div>
+            <div class="ai-a-text" id="aiReplyText"></div>
+          </div>
+        </div>
+
+        <!-- Verdict & KPIs -->
+        <div class="verdict-banner">
+          <div>
+            <h3 id="verdictHeadline">✓ 기하 치수 대조 및 가상 절삭 검사를 모두 통과했습니다</h3>
+            <p id="verdictDesc">도면에 기입된 외곽 치수·구멍 지름·위치도를 3D 솔리드 모델과 계산으로 대조한 결과 100% 일치하며, 가상 절삭 시뮬레이션에서 부품 파먹음(과삭)이 검출되지 않았습니다.</p>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-box"><span>외곽 바운딩 박스</span><b class="num" id="kpiBbox">80 × 50 × 60 mm</b></div>
+            <div class="kpi-box"><span>계산된 3D 체적</span><b class="num" id="kpiVolume">50,638.6 mm³</b></div>
+            <div class="kpi-box"><span>형상·구멍 판정</span><b id="kpiCheck" style="color: var(--ok);">전 항목 일치</b></div>
+            <div class="kpi-box"><span>가상 절삭 과삭량</span><b class="num" style="color: var(--ok);">0.000 mm (통과)</b></div>
+          </div>
+        </div>
+
+        <!-- Dual Panes: Original Drawing + Interactive 3D Viewer -->
+        <div class="dual-panes">
+          <section class="st-card">
+            <div class="st-card-hd">
+              <h2>원본 2D 기계제도 도면</h2>
+              <span class="sub">클릭하여 고해상도 도면 확대</span>
+            </div>
+            <div class="pane-stage" id="blueprintZoomStage">
+              <img id="mainBlueprintImg" src="assets/images/studio-demo/sample-bracket.png" alt="원본 기계 도면">
+              <span class="pane-hint">🔍 클릭하여 크게 보기</span>
+            </div>
+          </section>
+
+          <section class="st-card">
+            <div class="st-card-hd">
+              <h2>복원된 3D 솔리드 형상 뷰어</h2>
+              <span class="sub">마우스 드래그로 360° 회전 · 휠로 확대/축소</span>
+            </div>
+            <div class="canvas-3d-wrap">
+              <div class="viewer-toolbar">
+                <button type="button" id="btnViewReset">초기 각도</button>
+                <button type="button" id="btnWireframe">와이어프레임</button>
+              </div>
+              <canvas id="solid3dCanvas" width="600" height="390"></canvas>
+              <span class="pane-hint" style="right: auto; left: 12px;">🖱️ 드래그하여 3D 형상 회전</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Dimension & Geometry Verification Table -->
+        <section class="st-card">
+          <div class="st-card-hd">
+            <h2>도면 치수 ↔ 3D 솔리드 계산 대조 검사표</h2>
+            <span class="sub">AI의 추측이 아닌 결정론적 기하 연산으로 교차 검증한 결과입니다</span>
+          </div>
+          <div class="st-card-bd" style="padding: 0; overflow-x: auto;">
+            <table class="st-table">
+              <thead>
+                <tr>
+                  <th>검사 항목</th>
+                  <th>도면 명세값 (Drawing Spec)</th>
+                  <th>복원된 3D 모델 실측값 (Computed Solid)</th>
+                  <th>판정</th>
+                </tr>
+              </thead>
+              <tbody id="checkTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- STEP 4: G-code Generation & Virtual Cutting Verification -->
+        <section class="st-card" id="gcodeSectionCard">
+          <div class="st-card-hd">
+            <h2>가공 프로그램 (G-code) 산출 &amp; 가상 절삭 검증</h2>
+            <span class="sub">소재와 CNC 제어기 형식을 바꾸면 절삭 조건(RPM·이송속도)과 G-code 문법이 즉시 재계산됩니다</span>
+          </div>
+          <div class="st-card-bd">
+            <div class="cam-controls">
+              <div class="cam-field">
+                <label for="matSelect">가공 소재 선택</label>
+                <select id="matSelect">
+                  <option value="al6061">알루미늄 A6061 (표준 경합금)</option>
+                  <option value="al7075">항공 알루미늄 A7075-T6</option>
+                  <option value="s45c">기계구조용 탄소강 S45C</option>
+                  <option value="scm440">크롬몰리브덴강 SCM440</option>
+                  <option value="sus304">스테인리스강 SUS304</option>
+                  <option value="ti64">티타늄 합금 Ti-6Al-4V (방산·항공)</option>
+                </select>
+              </div>
+              <div class="cam-field">
+                <label for="ctrlSelect">CNC 컨트롤러 문법 (Dialect)</label>
+                <select id="ctrlSelect">
+                  <option value="fanuc">Fanuc (ISO 표준 G-code)</option>
+                  <option value="siemens">Siemens SINUMERIK 840D</option>
+                  <option value="heidenhain">Heidenhain TNC 대화형</option>
+                </select>
+              </div>
+              <div class="cam-field">
+                <label for="holdSelect">공작물 고정 방식</label>
+                <select id="holdSelect">
+                  <option value="vise">정밀 바이스 클램핑 (하단 여분 8mm)</option>
+                  <option value="tabs">외곽 마이크로 탭(Tab) 고정</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="cam-visual-grid">
+              <div class="cam-sim-pair">
+                <div class="cam-sim-box">
+                  <img id="simHeightmapImg" src="assets/images/studio-demo/sim-bracket.png" alt="가상 절삭 후 소재 높이 맵">
+                  <div class="cam-sim-cap">가상 절삭 높이 맵 (과삭 0.000 mm · 통과)</div>
+                </div>
+                <div class="cam-sim-box">
+                  <div id="toolpathSvgBox" style="width: 100%; height: 210px; display: grid; place-items: center; background: #fff;"></div>
+                  <div class="cam-sim-cap">자동 산출 공구 경로 (청색: 절삭 / 점선: 급속이송)</div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="border: 1px solid var(--line); border-radius: 12px; overflow: hidden;">
+                  <table class="st-table" id="toolListTable"></table>
+                </div>
+                <div style="padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12.5px;">
+                  <strong style="display: block; margin-bottom: 6px; color: var(--ink);">요약 공정 순서 (<span id="setupSummarySpan"></span>):</strong>
+                  <ol id="opsListOl" style="margin: 0; padding-left: 18px; color: var(--ink-2); line-height: 1.65;"></ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- Generated G-code Preview Box -->
+            <div class="gcode-viewer">
+              <div class="gcode-topbar">
+                <div>
+                  <strong style="color: #38bdf8;" id="gcodeFilename">setup_1_bracket_al6061.nc</strong>
+                  <span style="color: #94a3b8; margin-left: 8px;" id="gcodeStatsLabel"></span>
+                </div>
+                <button type="button" class="top-btn" id="copyGcodeBtn" style="height: 28px; font-size: 11.5px;">📋 코드 복사</button>
+              </div>
+              <pre class="gcode-pre" id="gcodePre"></pre>
+            </div>
+
+            <!-- Human-in-the-loop Approval & Download -->
+            <div class="approve-bar">
+              <label>
+                <input type="checkbox" id="approveCheckbox">
+                <span>공구 경로·검사표를 확인했으며, 실제 공작기계 투입 전 현장 담당자 승인이 기록 봉인됨을 확인합니다.</span>
+              </label>
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <span id="sealStatusText" class="num" style="font-size: 11.5px; color: var(--muted);">승인 체크 시 샘플 .nc 다운로드 활성화</span>
+                <button type="button" class="btn-dl-nc" id="downloadNcBtn" disabled>⬇ 검증된 샘플 G-code (.nc) 받기</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Enterprise Field Demo Callout -->
+        <section class="st-card" style="background: linear-gradient(135deg, #070e1c 0%, #0f1f3d 100%); color: #f8fafc; border-color: rgba(56, 189, 248, 0.4);">
+          <div class="st-card-bd" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; padding: 24px 28px;">
+            <div style="max-width: 720px;">
+              <div style="font-size: 11.5px; font-weight: 800; color: #38bdf8; letter-spacing: .06em; margin-bottom: 4px;">ON-PREMISE AIR-GAPPED DEPLOYMENT · AXIDE FIELD VAULT</div>
+              <h3 style="margin: 0 0 6px; font-size: 20px; font-weight: 800; color: #fff;">귀사의 실제 도면으로 공장 안에서 직접 확인해 보세요</h3>
+              <p style="margin: 0; font-size: 13.5px; color: #cbd5e1; line-height: 1.6;">
+                실제 납품되는 <strong>Cogni-OS 가공 스튜디오</strong>는 다중 부품 조립도, 스캔 PDF, 2D DXF, 3D STEP(PMI 공차), 초품 검사 성적서(AS9102), 그리고 위·변조 방지 <strong>방산 부품 여권(Ed25519·SHA-256 봉인)</strong>까지 인터넷 연결 없이 단일 장비에서 완결합니다.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <a href="contact.html" class="btn-run-studio" style="text-decoration: none;">1시간 현장 설치 데모 신청 →</a>
+              <a href="service.html" class="top-btn" style="height: 46px; padding: 0 18px;">솔루션 아키텍처 보기</a>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Blueprint Zoom Lightbox -->
+<div class="demo-lightbox" id="demoLightbox" onclick="this.classList.remove('open')">
+  <img id="demoLightboxImg" src="" alt="도면 확대 보기">
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const MATERIALS = {
+    al6061: { name: "알루미늄 A6061", sf: 1.00, ff: 1.00, note: "고속 황·정삭 표준" },
+    al7075: { name: "항공 알루미늄 A7075-T6", sf: 0.92, ff: 0.90, note: "항공·방산 고강도 경합금" },
+    s45c:   { name: "탄소강 S45C", sf: 0.42, ff: 0.45, note: "초경 코팅 엔드밀 권장" },
+    scm440: { name: "합금강 SCM440", sf: 0.35, ff: 0.38, note: "고강성 저속 정밀 절삭" },
+    sus304: { name: "스테인리스강 SUS304", sf: 0.30, ff: 0.34, note: "가공경화 방지 절삭유 필수" },
+    ti64:   { name: "티타늄 Ti-6Al-4V", sf: 0.22, ff: 0.25, note: "방산·항공 난삭재 저열 조건" }
+  };
+
+  const SAMPLES = {
+    bracket: {
+      id: "bracket",
+      code: "01",
+      title: "01. 정밀 L-브래킷 (80×50×60 mm)",
+      shortMeta: "L-BRACKET · 80 × 50 × 60 mm · 관통홀 3개",
+      defaultMat: "al6061",
+      drawingImg: "assets/images/studio-demo/sample-bracket.png",
+      simImg: "assets/images/studio-demo/sim-bracket.png",
+      defaultPrompt: "첨부한 L-브래킷 도면의 치수와 구멍 위치를 검증하고, 알루미늄 A6061 3축 밀링 공정과 G-code를 생성해 줘.",
+      aiReply: "도면 판독 결과, 바닥판(80×50×8 mm)과 수직벽(60×50×8 mm)이 직교하는 L자 브래킷입니다. 바닥면 2-Ø10 관통홀(X50, Y12.5/37.5)과 수직면 Ø12 관통홀(중심 높이 40 mm)이 3D 솔리드 모델과 정확히 일치합니다. 하단 8 mm 바이스 여분을 둔 3세팅 밀링 경로로 과삭 0.000 mm 검증을 통과했습니다.",
+      bbox: "80 × 50 × 60 mm",
+      volume: "50,638.6 mm³",
+      stock: "블록 84 × 54 × 69 mm",
+      baseMinutes: 35.2,
+      setupsCount: 3,
+      checks: [
+        ["외곽 치수 (가로 × 폭 × 높이)", "80.0 × 50.0 × 60.0 mm (두께 8.0)", "80.00 × 50.00 × 60.00 mm", "일치"],
+        ["바닥면 관통 구멍 (TOP VIEW)", "2 - Ø10.0 THRU (간격 25.0, X=50.0)", "Ø10.00 × 2개 (중심 편차 0.000 mm)", "일치"],
+        ["수직면 관통 구멍 (LEFT VIEW)", "1 - Ø12.0 THRU (Y=25.0, Z=40.0)", "Ø12.00 × 1개 (중심 편차 0.000 mm)", "일치"],
+        ["3D 솔리드 체적 및 직교 정합성", "이론 체적 50,638.58 mm³", "50,638.58 mm³ (오차 0.00%)", "통과"]
+      ],
+      tools: [
+        { t: "T1", kind: "초경 평엔드밀", d: "Ø16.0", baseRpm: 2980, baseFeed: 480 },
+        { t: "T2", kind: "센터 스폿 드릴", d: "Ø8.0", baseRpm: 3200, baseFeed: 240 },
+        { t: "T6", kind: "초경 트위스트 드릴", d: "Ø10.0", baseRpm: 1910, baseFeed: 380 },
+        { t: "T7", kind: "초경 트위스트 드릴", d: "Ø12.0", baseRpm: 1600, baseFeed: 340 }
+      ],
+      ops: [
+        "세팅 1 (상면 G54): T1 Ø16 상면 페이싱 (Z 1.0 → 0.0)",
+        "세팅 1 (윤곽·단차 황·정삭): T1 Ø16 L-단차 포켓 가공 (Z 0.0 → -52.0 mm, 7단계 분할)",
+        "세팅 1 (바닥 관통홀): T6 Ø10 드릴 사이클 (X50.0 Y12.5 / X50.0 Y37.5, Z -63.5 mm)",
+        "세팅 2~3 (반전 및 측면 홀): 하단 8 mm 여분 제거 및 T7 Ø12 수직면 관통홀 가공"
+      ],
+      gcodeCore: [
+        "(PART: L-BRACKET 80x50x60 t8 / STOCK: 84x54x69mm)",
+        "G90 G94 G17 G21 G40 G49 G80",
+        "G54 (ORIGIN: TOP-LEFT CORNER, Z0 = FINISHED TOP)",
+        "T1 M06 (FLAT ENDMILL D16.0)",
+        "S{RPM1} M03",
+        "G00 X-10.000 Y-8.000",
+        "G43 H01 Z15.000 M08",
+        "(OP1: TOP FACE MILLING Z1.0 -> Z0.0)",
+        "G00 Z1.000",
+        "G01 X88.000 F{FEED1}",
+        "G01 Y12.000",
+        "G01 X-10.000",
+        "G00 Z5.000",
+        "(OP2: STEP POCKET ROUGH & WALL FINISH -> Z-52.0)",
+        "G00 X16.000 Y-6.000",
+        "G01 Z-11.000 F{PLUNGE1}",
+        "G01 X84.000 F{FEED1}",
+        "G01 Y54.000",
+        "G01 X8.000",
+        "G01 Y-6.000",
+        "G01 Z-26.000 F{PLUNGE1}",
+        "G01 X84.000 F{FEED1}",
+        "G01 Z-52.000 F{PLUNGE1}",
+        "G01 X8.000 Y50.000 F{FEED1}",
+        "G00 Z15.000",
+        "(OP3: 2x D10.0 THRU DRILLING)",
+        "T6 M06 (DRILL D10.0)",
+        "S{RPM3} M03",
+        "G00 X50.000 Y12.500",
+        "G43 H06 Z10.000",
+        "G83 X50.000 Y12.500 Z-63.500 R-50.500 Q3.000 F{FEED3}",
+        "X50.000 Y37.500",
+        "G80",
+        "G00 Z30.000 M09",
+        "M05",
+        "M30"
+      ]
+    },
+    flange: {
+      id: "flange",
+      code: "02",
+      title: "02. 볼트 자리파기 플랜지 (Ø100×14 mm)",
+      shortMeta: "C'BORE FLANGE · Ø100 × 14 mm · PCD Ø70 4홀",
+      defaultMat: "s45c",
+      drawingImg: "assets/images/studio-demo/sample-cbore-flange.png",
+      simImg: "assets/images/studio-demo/sim-cbore-flange.png",
+      defaultPrompt: "자리파기 플랜지(Ø100×14, PCD 70 카운터보어 4개) 도면을 판독하고 S45C 가공 경로와 G-code를 생성해 줘.",
+      aiReply: "외경 Ø100 mm, 두께 14 mm 원형 플랜지에 중심 내경 Ø30 관통 보어와 PCD Ø70 원주 위 4개의 볼트 자리파기(Ø9 관통 + Ø14 깊이 6 mm 카운터보어)가 배치된 대칭 회전체 부품입니다. 선반 외·내경 정삭 후 밀링 센터에서 4개 카운터보어를 헬리컬 보간으로 가공하는 2세팅 공정으로 검증되었습니다.",
+      bbox: "Ø100.0 × 14.0 mm",
+      volume: "94,329.5 mm³",
+      stock: "환봉 Ø105 × 20 mm",
+      baseMinutes: 18.4,
+      setupsCount: 2,
+      checks: [
+        ["외경 및 전체 두께", "Ø100.0 × 14.0 mm", "Ø100.00 × 14.00 mm", "일치"],
+        ["중심 관통 보어 (Center Bore)", "Ø30.0 THRU", "Ø30.00 THRU (동심도 0.000 mm)", "일치"],
+        ["볼트 관통홀 (PCD Ø70)", "4 - Ø9.0 THRU ON PCD Ø70.0", "4× Ø9.00 (R35.00, 90° 등간격)", "일치"],
+        ["카운터보어 자리파기", "4 - Ø14.0 DEPTH 6.0 mm", "4× Ø14.00 × 깊이 6.00 mm", "통과"]
+      ],
+      tools: [
+        { t: "T1", kind: "초경 평엔드밀 (헬리컬)", d: "Ø10.0", baseRpm: 3400, baseFeed: 520 },
+        { t: "T3", kind: "센터 스폿 드릴", d: "Ø8.0", baseRpm: 3000, baseFeed: 220 },
+        { t: "T5", kind: "초경 드릴 (볼트홀)", d: "Ø9.0", baseRpm: 2150, baseFeed: 390 }
+      ],
+      ops: [
+        "세팅 1 (선반 외·내경): Ø100 외경·단면 정삭 및 중심 Ø30 보어 보링 완료",
+        "세팅 2 (밀링 G54 중심 원점): T3 센터 스폿 마킹 (PCD Ø70 4개소)",
+        "세팅 2 (관통 드릴링): T5 Ø9.0 드릴 4개소 관통 (X±35.0, Y±35.0)",
+        "세팅 2 (자리파기 정삭): T1 Ø10 엔드밀 Ø14.0 깊이 6.0 mm 헬리컬 포켓 가공"
+      ],
+      gcodeCore: [
+        "(PART: COUNTERBORED FLANGE D100x14 / PCD 70 4-CBORE)",
+        "G90 G94 G17 G21 G40 G49 G80",
+        "G54 (ORIGIN: FLANGE CENTER X0 Y0, Z0 = TOP FACE)",
+        "T5 M06 (CARBIDE DRILL D9.0)",
+        "S{RPM3} M03",
+        "G00 X35.000 Y0.000",
+        "G43 H05 Z15.000 M08",
+        "(OP1: 4x D9.0 THRU HOLES ON PCD 70)",
+        "G83 X35.000 Y0.000 Z-16.500 R2.000 Q3.000 F{FEED3}",
+        "X0.000 Y35.000",
+        "X-35.000 Y0.000",
+        "X0.000 Y-35.000",
+        "G80",
+        "G00 Z20.000",
+        "(OP2: 4x D14.0 DEPTH 6.0 COUNTERBORE HELICAL MILL)",
+        "T1 M06 (FLAT ENDMILL D10.0)",
+        "S{RPM1} M03",
+        "G00 X35.000 Y0.000",
+        "G43 H01 Z10.000",
+        "G00 Z1.000",
+        "G01 X37.000 F{PLUNGE1}",
+        "G03 X37.000 Y0.000 I-2.000 J0.000 Z-3.000 F{FEED1}",
+        "G03 X37.000 Y0.000 I-2.000 J0.000 Z-6.000",
+        "G03 X37.000 Y0.000 I-2.000 J0.000",
+        "G01 X35.000",
+        "G00 Z15.000 M09",
+        "M05",
+        "M30"
+      ]
+    },
+    pocket: {
+      id: "pocket",
+      code: "03",
+      title: "03. 사각 포켓 플레이트 (90×90×20 mm)",
+      shortMeta: "POCKET PLATE · 90 × 90 × 20 mm · 중앙 포켓 50×50",
+      defaultMat: "al7075",
+      drawingImg: "assets/images/studio-demo/sample-pocket-plate.png",
+      simImg: "assets/images/studio-demo/sim-pocket-plate.png",
+      defaultPrompt: "항공 알루미늄 AL7075 포켓 플레이트(90×90×20, 중앙 포켓 깊이 8 mm)의 황·정삭 밀링 G-code를 만들어 줘.",
+      aiReply: "90×90×20 mm 정사각 플레이트 중앙에 50×50 mm(깊이 8 mm) 사각 포켓과 네 모서리 4-Ø6.6 관통홀(M6 볼트 클리어런스, 모서리 10 mm 이격)이 설계된 부품입니다. Ø12 평엔드밀 나선 진입 황삭과 내벽 정삭 후 Ø6.6 드릴 사이클을 수행하는 단일 세팅 공정으로 과삭 0.000 mm 검증을 완료했습니다.",
+      bbox: "90 × 90 × 20 mm",
+      volume: "139,263.0 mm³",
+      stock: "블록 94 × 94 × 26 mm",
+      baseMinutes: 12.6,
+      setupsCount: 1,
+      checks: [
+        ["플레이트 외곽 치수", "90.0 × 90.0 × 20.0 mm", "90.00 × 90.00 × 20.00 mm", "일치"],
+        ["중앙 사각 포켓 (Center Pocket)", "50.0 × 50.0 mm, DEPTH 8.0 mm", "50.00 × 50.00 × 깊이 8.00 mm", "일치"],
+        ["모서리 볼트 관통홀", "4 - Ø6.6 THRU (피치 70.0 × 70.0)", "4× Ø6.60 THRU (위치 편차 0.000 mm)", "일치"],
+        ["3D 솔리드 체적 검증", "이론 체적 139,263.04 mm³", "139,263.04 mm³ (오차 0.00%)", "통과"]
+      ],
+      tools: [
+        { t: "T1", kind: "초경 3날 알루미늄 엔드밀", d: "Ø12.0", baseRpm: 4200, baseFeed: 760 },
+        { t: "T2", kind: "초경 정삭 엔드밀", d: "Ø6.0", baseRpm: 5400, baseFeed: 620 },
+        { t: "T4", kind: "초경 트위스트 드릴", d: "Ø6.6", baseRpm: 2850, baseFeed: 440 }
+      ],
+      ops: [
+        "세팅 1 (상면 G54 중심): T1 Ø12 상면 정삭 및 90×90 외곽 윤곽 가공",
+        "세팅 1 (중앙 포켓 황삭): T1 Ø12 50×50 포켓 Z -4.0 / -8.0 mm 단계 포켓팅",
+        "세팅 1 (포켓 코너 잔삭·정삭): T2 Ø6 엔드밀 내벽 및 코너 정삭",
+        "세팅 1 (모서리 4홀): T4 Ø6.6 드릴 4개소 관통 (X±35.0, Y±35.0)"
+      ],
+      gcodeCore: [
+        "(PART: POCKET PLATE 90x90x20 / POCKET 50x50 DP8)",
+        "G90 G94 G17 G21 G40 G49 G80",
+        "G54 (ORIGIN: PLATE CENTER X0 Y0, Z0 = TOP)",
+        "T1 M06 (AL ENDMILL D12.0)",
+        "S{RPM1} M03",
+        "G00 X0.000 Y0.000",
+        "G43 H01 Z15.000 M08",
+        "(OP1: 50x50 CENTER POCKET ROUGHING -> Z-8.0)",
+        "G00 Z2.000",
+        "G01 Z-4.000 F{PLUNGE1}",
+        "G01 X18.500 Y0.000 F{FEED1}",
+        "G01 X18.500 Y18.500",
+        "G01 X-18.500 Y18.500",
+        "G01 X-18.500 Y-18.500",
+        "G01 X18.500 Y-18.500",
+        "G01 X18.500 Y0.000",
+        "G01 Z-8.000 F{PLUNGE1}",
+        "G01 X19.000 Y19.000 F{FEED1}",
+        "G01 X-19.000 Y19.000",
+        "G01 X-19.000 Y-19.000",
+        "G01 X19.000 Y-19.000",
+        "G01 X19.000 Y0.000",
+        "G00 Z15.000",
+        "(OP2: 4x D6.6 CORNER THRU HOLES)",
+        "T4 M06 (DRILL D6.6)",
+        "S{RPM3} M03",
+        "G83 X35.000 Y35.000 Z-23.000 R2.000 Q3.000 F{FEED3}",
+        "X-35.000 Y35.000",
+        "X-35.000 Y-35.000",
+        "X35.000 Y-35.000",
+        "G80",
+        "G00 Z25.000 M09",
+        "M05",
+        "M30"
+      ]
+    }
+  };
+
+  let currentKey = "bracket";
+  let wireframeMode = false;
+  let isRunning = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- Toolpath SVG Generator ---------- */
+  function buildToolpathSvg(key) {
+    if (key === "bracket") {
+      return `<svg viewBox="-15 -15 110 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="-2" y="-2" width="84" height="54" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.6"/>
+        <rect x="0" y="0" width="80" height="50" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
+        <rect x="0" y="0" width="8" height="50" fill="#cbd5e1" stroke="#0f172a" stroke-width="0.9"/>
+        <path d="M12,4 L76,4 L76,12 L12,12 L12,20 L76,20 L76,28 L12,28 L12,36 L76,36 L76,46 L12,46" fill="none" stroke="#0284c7" stroke-width="0.9"/>
+        <path d="M-6,-4 L50,12.5 L50,37.5" fill="none" stroke="#db2777" stroke-width="0.7" stroke-dasharray="2 1.5"/>
+        <circle cx="50" cy="12.5" r="5" fill="#fff" stroke="#0b7d5f" stroke-width="1.1"/>
+        <circle cx="50" cy="37.5" r="5" fill="#fff" stroke="#0b7d5f" stroke-width="1.1"/>
+      </svg>`;
+    }
+    if (key === "flange") {
+      return `<svg viewBox="-62 -62 124 124" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="0" cy="0" r="53" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.7"/>
+        <circle cx="0" cy="0" r="50" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.1"/>
+        <circle cx="0" cy="0" r="35" fill="none" stroke="#64748b" stroke-width="0.6" stroke-dasharray="3 2"/>
+        <circle cx="0" cy="0" r="15" fill="#fff" stroke="#0284c7" stroke-width="1.1"/>
+        <path d="M35,0 L0,35 L-35,0 L0,-35 Z" fill="none" stroke="#db2777" stroke-width="0.8" stroke-dasharray="2.2 1.6"/>
+        ${[[35,0],[0,35],[-35,0],[0,-35]].map(([x,y]) =>
+          `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#0284c7" stroke-width="1"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#0b7d5f" stroke-width="1"/>`
+        ).join("")}
+      </svg>`;
+    }
+    return `<svg viewBox="-56 -56 112 112" xmlns="http://www.w3.org/2000/svg">
+      <rect x="-47" y="-47" width="94" height="94" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.7"/>
+      <rect x="-45" y="-45" width="90" height="90" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.1"/>
+      <rect x="-25" y="-25" width="50" height="50" fill="#dbeafe" stroke="#0284c7" stroke-width="1.1"/>
+      <rect x="-19" y="-19" width="38" height="38" fill="none" stroke="#0284c7" stroke-width="0.8"/>
+      <rect x="-12" y="-12" width="24" height="24" fill="none" stroke="#0284c7" stroke-width="0.8"/>
+      <rect x="-5" y="-5" width="10" height="10" fill="none" stroke="#0284c7" stroke-width="0.8"/>
+      <path d="M0,0 L35,35 L-35,35 L-35,-35 L35,-35" fill="none" stroke="#db2777" stroke-width="0.8" stroke-dasharray="2.2 1.6"/>
+      ${[[35,35],[-35,35],[-35,-35],[35,-35]].map(([x,y]) =>
+        `<circle cx="${x}" cy="${y}" r="3.3" fill="#fff" stroke="#0b7d5f" stroke-width="1.1"/>`
+      ).join("")}
+    </svg>`;
+  }
+
+  /* ---------- Interactive 3D Solid Mesh Renderer (Zero External Libraries) ---------- */
+  const canvas = $("solid3dCanvas");
+  const ctx = canvas.getContext("2d");
+  let rotX = -0.52, rotY = 0.68, zoom = 1.0;
+  let dragging = false, lastX = 0, lastY = 0;
+
+  function buildBoxQuads(x0, x1, y0, y1, z0, z1) {
+    return [
+      { v: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], n: [0,0,1] },
+      { v: [[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0]], n: [0,0,-1] },
+      { v: [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], n: [1,0,0] },
+      { v: [[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]], n: [-1,0,0] },
+      { v: [[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]], n: [0,1,0] },
+      { v: [[x0,y0,z1],[x0,y0,z0],[x1,y0,z0],[x1,y0,z1]], n: [0,-1,0] }
+    ];
+  }
+
+  function buildMesh(key) {
+    const faces = [];
+    const rings = [];
+    if (key === "bracket") {
+      // Center around origin: X[-40..40], Y[-25..25], Z[-30..30]
+      faces.push(...buildBoxQuads(-40, 40, -25, 25, -30, -22));
+      faces.push(...buildBoxQuads(-40, -32, -25, 25, -22, 30));
+      // Hole rings on base (X = 10, Y = ±12.5, Z = -22) & upright (X = -32, Y = 0, Z = 10)
+      for (const yc of [-12.5, 12.5]) {
+        const pts = [];
+        for (let i = 0; i <= 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          pts.push([10 + 5 * Math.cos(a), yc + 5 * Math.sin(a), -21.8]);
+        }
+        rings.push(pts);
+      }
+      const upPts = [];
+      for (let i = 0; i <= 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        upPts.push([-31.8, 6 * Math.cos(a), 10 + 6 * Math.sin(a)]);
+      }
+      rings.push(upPts);
+    } else if (key === "flange") {
+      const segs = 36, R = 50, rIn = 15, z0 = -7, z1 = 7;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        // Top annular sector
+        faces.push({ v: [[rIn*c0,rIn*s0,z1],[R*c0,R*s0,z1],[R*c1,R*s1,z1],[rIn*c1,rIn*s1,z1]], n: [0,0,1] });
+        // Bottom annular sector
+        faces.push({ v: [[rIn*c1,rIn*s1,z0],[R*c1,R*s1,z0],[R*c0,R*s0,z0],[rIn*c0,rIn*s0,z0]], n: [0,0,-1] });
+        // Outer cylinder wall
+        faces.push({ v: [[R*c0,R*s0,z0],[R*c1,R*s1,z0],[R*c1,R*s1,z1],[R*c0,R*s0,z1]], n: [c0,s0,0] });
+        // Inner bore wall
+        faces.push({ v: [[rIn*c1,rIn*s1,z0],[rIn*c0,rIn*s0,z0],[rIn*c0,rIn*s0,z1],[rIn*c1,rIn*s1,z1]], n: [-c0,-s0,0] });
+      }
+      for (const [bx, by] of [[35,0],[0,35],[-35,0],[0,-35]]) {
+        for (const rad of [7, 4.5]) {
+          const pts = [];
+          for (let i = 0; i <= 20; i++) {
+            const a = (i / 20) * Math.PI * 2;
+            pts.push([bx + rad * Math.cos(a), by + rad * Math.sin(a), z1 + 0.2]);
+          }
+          rings.push(pts);
+        }
+      }
+    } else {
+      // Pocket plate 90x90x20 with 50x50x8 pocket
+      faces.push(...buildBoxQuads(-45, 45, -45, 45, -10, 2)); // lower 12mm solid
+      faces.push(...buildBoxQuads(-45, -25, -45, 45, 2, 10)); // left rim
+      faces.push(...buildBoxQuads(25, 45, -45, 45, 2, 10));   // right rim
+      faces.push(...buildBoxQuads(-25, 25, -45, -25, 2, 10)); // front rim
+      faces.push(...buildBoxQuads(-25, 25, 25, 45, 2, 10));   // back rim
+      for (const [hx, hy] of [[35,35],[-35,35],[-35,-35],[35,-35]]) {
+        const pts = [];
+        for (let i = 0; i <= 20; i++) {
+          const a = (i / 20) * Math.PI * 2;
+          pts.push([hx + 3.3 * Math.cos(a), hy + 3.3 * Math.sin(a), 10.2]);
+        }
+        rings.push(pts);
+      }
+    }
+    return { faces, rings };
+  }
+
+  function rotPoint([x, y, z]) {
+    // Rotate around Z/Y then X for intuitive CAD orbit
+    const cy = Math.cos(rotY), sy = Math.sin(rotY);
+    const x1 = x * cy - y * sy;
+    const y1 = x * sy + y * cy;
+    const cx = Math.cos(rotX), sx = Math.sin(rotX);
+    const y2 = y1 * cx - z * sx;
+    const z2 = y1 * sx + z * cx;
+    return [x1, y2, z2];
+  }
+
+  function draw3dSolid() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 0 && (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr))) {
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const scale = Math.min(W, H) * 0.0068 * zoom;
+    const mesh = buildMesh(currentKey);
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+    const projected = mesh.faces.map((f) => {
+      const tv = f.v.map(rotPoint);
+      const tn = rotPoint(f.n);
+      const avgZ = tv.reduce((s, p) => s + p[2], 0) / tv.length;
+      const pts2d = tv.map(([px, py, pz]) => {
+        const persp = 420 / (420 - pz);
+        return [W / 2 + px * scale * persp, H / 2 - py * scale * persp];
+      });
+      return { pts2d, tn, avgZ };
+    }).sort((a, b) => a.avgZ - b.avgZ);
+
+    for (const poly of projected) {
+      ctx.beginPath();
+      poly.pts2d.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+      ctx.closePath();
+      if (!wireframeMode) {
+        const lx = -0.35, ly = 0.45, lz = 0.82;
+        const dot = Math.max(0, poly.tn[0] * lx + poly.tn[1] * ly + poly.tn[2] * lz);
+        const shade = 0.42 + 0.54 * dot;
+        const r = Math.round((isDark ? 92 : 110) + 125 * shade);
+        const g = Math.round((isDark ? 128 : 142) + 112 * shade);
+        const b = Math.round((isDark ? 172 : 182) + 78 * shade);
+        ctx.fillStyle = `rgb(${Math.min(248,r)},${Math.min(250,g)},${Math.min(255,b)})`;
+        ctx.fill();
+        ctx.strokeStyle = isDark ? "rgba(15, 23, 42, 0.55)" : "rgba(30, 41, 59, 0.35)";
+        ctx.lineWidth = 1.1 * dpr;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = isDark ? "#38bdf8" : "#1d4ed8";
+        ctx.lineWidth = 1.3 * dpr;
+        ctx.stroke();
+      }
+    }
+
+    // Draw hole feature rings
+    ctx.strokeStyle = wireframeMode ? "#34d399" : "#0f172a";
+    ctx.lineWidth = 1.8 * dpr;
+    for (const ring of mesh.rings) {
+      ctx.beginPath();
+      ring.forEach((pt, idx) => {
+        const [px, py, pz] = rotPoint(pt);
+        const persp = 420 / (420 - pz);
+        const sx = W / 2 + px * scale * persp, sy = H / 2 - py * scale * persp;
+        idx === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+    }
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    rotY += (e.clientX - lastX) * 0.011;
+    rotX = Math.max(-1.45, Math.min(1.45, rotX + (e.clientY - lastY) * 0.011));
+    lastX = e.clientX; lastY = e.clientY;
+    draw3dSolid();
+  });
+  canvas.addEventListener("pointerup", () => { dragging = false; });
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    zoom = Math.max(0.6, Math.min(1.85, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+    draw3dSolid();
+  }, { passive: false });
+
+  $("btnViewReset").onclick = () => { rotX = -0.52; rotY = 0.68; zoom = 1.0; draw3dSolid(); };
+  $("btnWireframe").onclick = function() {
+    wireframeMode = !wireframeMode;
+    this.classList.toggle("active", wireframeMode);
+    draw3dSolid();
+  };
+  window.addEventListener("resize", draw3dSolid);
+
+  /* ---------- G-code & CAM Dynamic Renderer ---------- */
+  function formatGcodeDialect(lines, dialect, rpm1, feed1, plunge1, rpm3, feed3) {
+    const filled = lines.map((ln) =>
+      ln.replace("{RPM1}", rpm1)
+        .replace("{FEED1}", feed1)
+        .replace("{PLUNGE1}", plunge1)
+        .replace("{RPM3}", rpm3)
+        .replace("{FEED3}", feed3)
+    );
+    if (dialect === "siemens") {
+      return filled.map((ln) => {
+        if (ln.startsWith("(")) return "; " + ln.slice(1, -1);
+        return ln
+          .replace("G90 G94 G17 G21 G40 G49 G80", "G90 G94 G17 G710 D1")
+          .replace(/T(\d+) M06/g, 'T="$1" M6')
+          .replace(/G43 H\d+\s*/g, "")
+          .replace(/G83 X([-\d.]+) Y([-\d.]+) Z([-\d.]+) R([-\d.]+) Q([-\d.]+) F(\d+)/g, "MCALL CYCLE83($4, 0, 2, $3, , , $5, 1, , , 1, 0) ; SIEMENS DEEP DRILL\nX$1 Y$2")
+          .replace("G80", "MCALL");
+      }).join("\n");
+    }
+    if (dialect === "heidenhain") {
+      const body = filled.map((ln, idx) => {
+        if (ln.startsWith("(")) return `${idx + 1} ; ${ln.slice(1, -1)}`;
+        if (ln.includes("M06")) return `${idx + 1} TOOL CALL ${ln.match(/T(\d+)/)?.[1] || 1} Z S${rpm1}`;
+        if (ln.startsWith("G00 ")) return `${idx + 1} L ${ln.slice(4).replace(/M\d+/g, "").trim()} R0 FMAX`;
+        if (ln.startsWith("G01 ")) return `${idx + 1} L ${ln.slice(4)}`;
+        return `${idx + 1} ${ln}`;
+      });
+      return `0 BEGIN PGM COGNI_${currentKey.toUpperCase()} MM\n` + body.join("\n") + `\n99 END PGM COGNI_${currentKey.toUpperCase()} MM`;
+    }
+    return "%\nO1001\n" + filled.join("\n") + "\n%";
+  }
+
+  function updateCamAndGcode() {
+    const s = SAMPLES[currentKey];
+    const matKey = $("matSelect").value;
+    const ctrl = $("ctrlSelect").value;
+    const mat = MATERIALS[matKey] || MATERIALS.al6061;
+
+    const estMin = (s.baseMinutes / mat.ff).toFixed(1);
+    $("setupSummarySpan").textContent = `${s.stock} · ${s.setupsCount}세팅 · 추정 절삭 ${estMin}분 · ${mat.note}`;
+
+    // Tool table
+    $("toolListTable").innerHTML = `<thead><tr><th>공구</th><th>종류</th><th>직경</th><th>주축 회전수</th><th>이송 속도</th></tr></thead><tbody>` +
+      s.tools.map((t) => {
+        const rpm = Math.round(t.baseRpm * mat.sf);
+        const feed = Math.round(t.baseFeed * mat.ff);
+        return `<tr><td class="num"><b>${t.t}</b></td><td>${t.kind}</td><td class="num">${t.d}</td><td class="num">S${rpm}</td><td class="num">F${feed} mm/분</td></tr>`;
+      }).join("") + `</tbody>`;
+
+    $("opsListOl").innerHTML = s.ops.map((op) => `<li>${op}</li>`).join("");
+    $("simHeightmapImg").src = s.simImg;
+    $("toolpathSvgBox").innerHTML = buildToolpathSvg(currentKey);
+
+    const rpm1 = Math.round(s.tools[0].baseRpm * mat.sf);
+    const feed1 = Math.round(s.tools[0].baseFeed * mat.ff);
+    const plunge1 = Math.max(60, Math.round(feed1 * 0.35));
+    const lastTool = s.tools[s.tools.length - 1];
+    const rpm3 = Math.round(lastTool.baseRpm * mat.sf);
+    const feed3 = Math.round(lastTool.baseFeed * mat.ff);
+
+    const ext = ctrl === "heidenhain" ? "h" : (ctrl === "siemens" ? "mpf" : "nc");
+    const fname = `setup_1_${s.id}_${matKey}.${ext}`;
+    const gcodeText = formatGcodeDialect(s.gcodeCore, ctrl, rpm1, feed1, plunge1, rpm3, feed3);
+
+    $("gcodeFilename").textContent = fname;
+    $("gcodeStatsLabel").textContent = `${mat.name} · ${ctrl.toUpperCase()} · 과삭 0.000 mm 검증됨`;
+    $("gcodePre").textContent = gcodeText;
+
+    // Reset approval state when program changes
+    $("approveCheckbox").checked = false;
+    $("downloadNcBtn").disabled = true;
+    $("sealStatusText").textContent = "승인 체크 시 샘플 프로그램 다운로드 활성화";
+  }
+
+  /* ---------- Render Full Sample Workspace ---------- */
+  function renderSample(key, customPrompt) {
+    currentKey = SAMPLES[key] ? key : "bracket";
+    const s = SAMPLES[currentKey];
+
+    // Sidebar active state
+    document.querySelectorAll(".sample-nav-item").forEach((el) => {
+      el.classList.toggle("active", el.dataset.key === currentKey);
+    });
+
+    const userPrompt = (customPrompt && customPrompt.trim()) ? customPrompt.trim() : s.defaultPrompt;
+    $("promptInput").value = userPrompt;
+    $("selectedThumb").src = s.drawingImg;
+    $("selectedTitle").textContent = s.title;
+    $("selectedMetaLabel").textContent = s.shortMeta;
+
+    $("aiPromptEcho").textContent = `입력 프롬프트: “${userPrompt}”`;
+    $("aiReplyText").textContent = s.aiReply;
+    $("kpiBbox").textContent = s.bbox;
+    $("kpiVolume").textContent = s.volume;
+    $("mainBlueprintImg").src = s.drawingImg;
+
+    $("checkTableBody").innerHTML = s.checks.map(([name, exp, got, st]) =>
+      `<tr><td><b>${name}</b></td><td class="num">${exp}</td><td class="num">${got}</td><td><span class="pass-pill">✓ ${st}</span></td></tr>`
+    ).join("");
+
+    $("matSelect").value = s.defaultMat;
+    updateCamAndGcode();
+    draw3dSolid();
+  }
+
+  /* ---------- Animated 4-Stage Pipeline Execution ---------- */
+  async function executePipelineRun() {
+    if (isRunning) return;
+    isRunning = true;
+    const btn = $("runStudioBtn");
+    const resultArea = $("studioResultArea");
+    btn.disabled = true;
+    btn.innerHTML = `<span>⏳ 도면 치수 판독 및 G-code 산출 중…</span>`;
+    resultArea.style.opacity = "0.35";
+
+    const steps = [...document.querySelectorAll("#pipelineGrid .pipe-step")];
+    const msgs = [
+      ["0.4초 선별 중…", "대기 중", "대기 중", "대기 중"],
+      ["투영 뷰 확인 완료", "치수·공차 추출 중…", "대기 중", "대기 중"],
+      ["투영 뷰 확인 완료", "도면 치수 추출 완료", "3D 솔리드 대조 중…", "대기 중"],
+      ["투영 뷰 확인 완료", "도면 치수 추출 완료", "기하 대조 일치 통과", "가상 절삭 & G-code 계산 중…"]
+    ];
+
+    for (let i = 0; i < 4; i++) {
+      steps.forEach((el, idx) => {
+        el.classList.toggle("done", idx < i);
+        el.classList.toggle("active", idx === i);
+        $("pipeSub" + idx).textContent = msgs[i][idx];
+      });
+      await new Promise((r) => setTimeout(r, 480));
+    }
+
+    steps.forEach((el) => { el.classList.remove("active"); el.classList.add("done"); });
+    $("pipeSub3").textContent = "과삭 0.000 mm 검증 완료";
+
+    renderSample(currentKey, $("promptInput").value);
+    resultArea.style.opacity = "1";
+    btn.disabled = false;
+    btn.innerHTML = `<span>▶ 도면 판독 · 3D 복원 · G-code 생성 실행</span>`;
+    isRunning = false;
+    resultArea.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ---------- Build Sidebar & Preset Prompt Chips ---------- */
+  const navList = $("sampleNavList");
+  const presetBox = $("presetChips");
+  Object.values(SAMPLES).forEach((s) => {
+    const navBtn = document.createElement("button");
+    navBtn.type = "button";
+    navBtn.className = "sample-nav-item";
+    navBtn.dataset.key = s.id;
+    navBtn.innerHTML = `<img src="${s.drawingImg}" alt="${s.title}"><div><div class="nm">${s.title}</div><div class="mt">${s.bbox}</div></div>`;
+    navBtn.onclick = () => {
+      $("airgapToast").classList.remove("show");
+      renderSample(s.id);
+      executePipelineRun();
+    };
+    navList.appendChild(navBtn);
+
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "preset-chip";
+    chip.textContent = `💬 ${s.title.slice(4)} → G-code 생성`;
+    chip.onclick = () => {
+      $("airgapToast").classList.remove("show");
+      renderSample(s.id, s.defaultPrompt);
+      executePipelineRun();
+    };
+    presetBox.appendChild(chip);
+  });
+
+  $("runStudioBtn").onclick = executePipelineRun;
+  $("matSelect").onchange = updateCamAndGcode;
+  $("ctrlSelect").onchange = updateCamAndGcode;
+  $("holdSelect").onchange = updateCamAndGcode;
+
+  /* ---------- Dropzone Air-Gap Security Demonstration ---------- */
+  const dropBox = $("dropzoneBox");
+  const fileIn = $("localFileInput");
+  function handleLocalFileAttempt(fileName) {
+    const toast = $("airgapToast");
+    toast.innerHTML = `🔒 <strong>폐쇄망 보안 보호 안내 (${fileName || "선택 파일"}):</strong> 공개 홈페이지에서는 귀사 도면의 외부 유출을 원천 차단하기 위해 파일을 서버로 업로드하지 않습니다. 실제 납품되는 사내 폐쇄망 장비(Field Vault)에서는 해당 파일을 오프라인으로 즉시 판독합니다. 현재 선택된 공개 샘플 도면으로 실행 결과를 시연합니다.`;
+    toast.classList.add("show");
+    executePipelineRun();
+  }
+  dropBox.onclick = () => fileIn.click();
+  fileIn.onchange = () => { if (fileIn.files && fileIn.files[0]) handleLocalFileAttempt(fileIn.files[0].name); fileIn.value = ""; };
+  dropBox.addEventListener("dragover", (e) => { e.preventDefault(); dropBox.classList.add("dragover"); });
+  dropBox.addEventListener("dragleave", () => dropBox.classList.remove("dragover"));
+  dropBox.addEventListener("drop", (e) => {
+    e.preventDefault(); dropBox.classList.remove("dragover");
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    handleLocalFileAttempt(f ? f.name : "도면 파일");
+  });
+
+  /* ---------- Lightbox, Copy, Approval & Download ---------- */
+  $("blueprintZoomStage").onclick = () => {
+    $("demoLightboxImg").src = $("mainBlueprintImg").src;
+    $("demoLightbox").classList.add("open");
+  };
+
+  $("copyGcodeBtn").onclick = async function() {
+    try {
+      await navigator.clipboard.writeText($("gcodePre").textContent);
+      const orig = this.textContent;
+      this.textContent = "✓ 복사 완료";
+      setTimeout(() => { this.textContent = orig; }, 1600);
+    } catch (e) {}
+  };
+
+  $("approveCheckbox").onchange = function() {
+    $("downloadNcBtn").disabled = !this.checked;
+    if (this.checked) {
+      const stamp = new Date().toISOString().slice(0, 19).replace("T", " ");
+      $("sealStatusText").textContent = `✓ 담당자 확인 완료 · SHA-256 데모 봉인 (${stamp})`;
+      $("sealStatusText").style.color = "var(--ok)";
+    } else {
+      $("sealStatusText").textContent = "승인 체크 시 샘플 프로그램 다운로드 활성화";
+      $("sealStatusText").style.color = "var(--muted)";
+    }
+  };
+
+  $("downloadNcBtn").onclick = () => {
+    if ($("downloadNcBtn").disabled) return;
+    const blob = new Blob([$("gcodePre").textContent + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = $("gcodeFilename").textContent;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
+  /* ---------- Theme Toggle ---------- */
+  $("themeToggleBtn").onclick = () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+    draw3dSolid();
+  };
+
+  /* ---------- Initialize from URL Query (?sample=bracket|flange|pocket&q=...&run=1) ---------- */
+  const params = new URLSearchParams(window.location.search);
+  const initSample = params.get("sample") || "bracket";
+  const initQ = params.get("q") || "";
+  renderSample(initSample, initQ);
+  if (params.get("run") === "1") {
+    setTimeout(executePipelineRun, 250);
+  }
+})();
+</script>
+<script src="assets/js/axide-voice-ai.js?v=20261201_studio_v1" defer></script>
+</body>
+</html>
