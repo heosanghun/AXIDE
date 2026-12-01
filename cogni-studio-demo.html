@@ -527,14 +527,23 @@ main.canvas-area {
   border-radius: 4px;
   pointer-events: none;
 }
-.viewport-3d canvas {
+#cadCanvas {
   width: 100%;
   height: 100%;
   display: block;
   cursor: grab;
   touch-action: none;
 }
-.viewport-3d canvas:active { cursor: grabbing; }
+#cadCanvas:active { cursor: grabbing; }
+.triad-hud {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  width: 78px;
+  height: 78px;
+  pointer-events: none;
+  z-index: 3;
+}
 .cam-bar {
   position: absolute;
   top: 10px;
@@ -1001,7 +1010,8 @@ footer.studio-footer {
                 <button type="button" data-view="wire" id="wireBtn">WIRE</button>
               </div>
               <canvas id="cadCanvas" width="600" height="380"></canvas>
-              <span class="vp-badge-br">PERSP · B-REP SOLID · 1:1 MM</span>
+              <canvas id="triadCanvas" class="triad-hud" width="84" height="84"></canvas>
+              <span class="vp-badge-br">WEBGL Z-BUFFER · B-REP SOLID · 1:1 MM</span>
             </div>
           </section>
         </div>
@@ -1664,184 +1674,512 @@ footer.studio-footer {
     </svg>`;
   }
 
-  /* ---------- Precision 3D CAD Viewport with XYZ Axis Triad ---------- */
+  /* ---------- Precision WebGL Z-Buffer B-Rep 3D CAD Viewport ---------- */
   const canvas = $("cadCanvas");
-  const ctx = canvas.getContext("2d");
-  let rotX = -0.54, rotY = 0.66, zoom = 1.0, dragging = false, lx = 0, ly = 0;
+  const triadCanvas = $("triadCanvas");
+  const triadCtx = triadCanvas.getContext("2d");
+  const gl = canvas.getContext("webgl", { antialias: true, depth: true, alpha: true })
+          || canvas.getContext("experimental-webgl", { antialias: true, depth: true, alpha: true });
 
-  function boxQuads(x0, x1, y0, y1, z0, z1) {
-    return [
-      { v: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], n: [0,0,1] },
-      { v: [[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[x0,y0,z0]], n: [0,0,-1] },
-      { v: [[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], n: [1,0,0] },
-      { v: [[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]], n: [-1,0,0] },
-      { v: [[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]], n: [0,1,0] },
-      { v: [[x0,y0,z1],[x0,y0,z0],[x1,y0,z0],[x1,y0,z1]], n: [0,-1,0] }
-    ];
-  }
+  // Z-up CAD turntable angles: az = azimuth around world Z, el = elevation tilt
+  let az = 0.64, el = 0.60, zoom = 1.0, dragging = false, lx = 0, ly = 0;
 
-  function getMesh(key) {
-    const faces = [], rings = [];
-    if (key === "bracket") {
-      faces.push(...boxQuads(-40, 40, -25, 25, -30, -22));
-      faces.push(...boxQuads(-40, -32, -25, 25, -22, 30));
-      for (const yc of [-12.5, 12.5]) {
-        const r = [];
-        for (let i = 0; i <= 24; i++) { const a = (i/24)*Math.PI*2; r.push([10+5*Math.cos(a), yc+5*Math.sin(a), -21.8]); }
-        rings.push(r);
+  function buildManifoldPartData(key) {
+    const pos = [];
+    const nrm = [];
+    const trisForEdges = [];
+
+    const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const vCross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const vDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const vNorm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+
+    function addTri(p0, p1, p2, nExpect, vn0, vn1, vn2) {
+      let a = p0, b = p1, c = p2;
+      let na = vn0 || nExpect, nb = vn1 || nExpect, nc = vn2 || nExpect;
+      let fn = vCross(vSub(b, a), vSub(c, a));
+      if (vDot(fn, nExpect) < 0) {
+        const tmpP = b; b = c; c = tmpP;
+        const tmpN = nb; nb = nc; nc = tmpN;
+        fn = [-fn[0], -fn[1], -fn[2]];
       }
-      const ur = [];
-      for (let i = 0; i <= 24; i++) { const a = (i/24)*Math.PI*2; ur.push([-31.8, 6*Math.cos(a), 10+6*Math.sin(a)]); }
-      rings.push(ur);
-    } else if (key === "flange") {
-      const segs = 40, R = 50, rIn = 15, z0 = -7, z1 = 7;
+      pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      nrm.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
+      trisForEdges.push([a, b, c, vNorm(fn)]);
+    }
+
+    function addQuad(p0, p1, p2, p3, nExpect, vn0, vn1, vn2, vn3) {
+      addTri(p0, p1, p2, nExpect, vn0, vn1, vn2);
+      addTri(p0, p2, p3, nExpect, vn0, vn2, vn3);
+    }
+
+    function addRectWithHole2D(u0, u1, v0, v1, cu, cv, r, segs, map3d, nExpect) {
+      const corners = [[u1, v1], [u0, v1], [u0, v0], [u1, v0]];
+      const q = segs >> 2;
+      const pts = [];
       for (let i = 0; i < segs; i++) {
-        const a0 = (i/segs)*Math.PI*2, a1 = ((i+1)/segs)*Math.PI*2;
-        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-        faces.push({ v: [[rIn*c0,rIn*s0,z1],[R*c0,R*s0,z1],[R*c1,R*s1,z1],[rIn*c1,rIn*s1,z1]], n: [0,0,1] });
-        faces.push({ v: [[rIn*c1,rIn*s1,z0],[R*c1,R*s1,z0],[R*c0,R*s0,z0],[rIn*c0,rIn*s0,z0]], n: [0,0,-1] });
-        faces.push({ v: [[R*c0,R*s0,z0],[R*c1,R*s1,z0],[R*c1,R*s1,z1],[R*c0,R*s0,z1]], n: [c0,s0,0] });
-        faces.push({ v: [[rIn*c1,rIn*s1,z0],[rIn*c0,rIn*s0,z0],[rIn*c0,rIn*s0,z1],[rIn*c1,rIn*s1,z1]], n: [-c0,-s0,0] });
+        const ang = (i / segs) * Math.PI * 2;
+        pts.push([cu + r * Math.cos(ang), cv + r * Math.sin(ang)]);
       }
-      for (const [bx, by] of [[35,0],[0,35],[-35,0],[0,-35]]) {
-        for (const rad of [7, 4.5]) {
-          const r = [];
-          for (let i = 0; i <= 22; i++) { const a = (i/22)*Math.PI*2; r.push([bx+rad*Math.cos(a), by+rad*Math.sin(a), z1+0.2]); }
-          rings.push(r);
+      for (let k = 0; k < 4; k++) {
+        const cCur = corners[k];
+        const cNxt = corners[(k + 1) & 3];
+        for (let j = 0; j < q; j++) {
+          const idx0 = k * q + j;
+          const idx1 = (idx0 + 1) % segs;
+          addTri(map3d(pts[idx0][0], pts[idx0][1]), map3d(cCur[0], cCur[1]), map3d(pts[idx1][0], pts[idx1][1]), nExpect);
+        }
+        const bp = pts[((k + 1) * q) % segs];
+        addTri(map3d(bp[0], bp[1]), map3d(cCur[0], cCur[1]), map3d(cNxt[0], cNxt[1]), nExpect);
+      }
+    }
+
+    function addCylTube(angles, t0, t1, r, cx, cy, axis, inward) {
+      const m = angles.length;
+      const sgn = inward ? -1 : 1;
+      for (let i = 0; i < m; i++) {
+        const a0 = angles[i], a1 = angles[(i + 1) % m];
+        const am = 0.5 * (a0 + (a1 > a0 ? a1 : a1 + Math.PI * 2));
+        const c0 = Math.cos(a0), s0 = Math.sin(a0);
+        const c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const cm = Math.cos(am), sm = Math.sin(am);
+        if (axis === "z") {
+          const n0 = [sgn * c0, sgn * s0, 0], n1 = [sgn * c1, sgn * s1, 0], nm = [sgn * cm, sgn * sm, 0];
+          addQuad(
+            [cx + r*c0, cy + r*s0, t0], [cx + r*c1, cy + r*s1, t0],
+            [cx + r*c1, cy + r*s1, t1], [cx + r*c0, cy + r*s0, t1],
+            nm, n0, n1, n1, n0
+          );
+        } else {
+          const n0 = [0, sgn * c0, sgn * s0], n1 = [0, sgn * c1, sgn * s1], nm = [0, sgn * cm, sgn * sm];
+          addQuad(
+            [t0, cx + r*c0, cy + r*s0], [t0, cx + r*c1, cy + r*s1],
+            [t1, cx + r*c1, cy + r*s1], [t1, cx + r*c0, cy + r*s0],
+            nm, n0, n1, n1, n0
+          );
+        }
+      }
+    }
+
+    const N = 32;
+    const regAngles = Array.from({ length: N }, (_, i) => (i / N) * Math.PI * 2);
+    let zFloor = -10.2;
+
+    if (key === "bracket") {
+      zFloor = -30.2;
+      addRectWithHole2D(-32, 40, -25, 0, 10, -12.5, 5, N, (x, y) => [x, y, -22], [0, 0, 1]);
+      addRectWithHole2D(-32, 40, 0, 25, 10, 12.5, 5, N, (x, y) => [x, y, -22], [0, 0, 1]);
+      addTri([-40, -25, -30], [-32, -25, -30], [-32, 0, -30], [0, 0, -1]);
+      addTri([-40, -25, -30], [-32, 0, -30], [-40, 25, -30], [0, 0, -1]);
+      addTri([-40, 25, -30], [-32, 0, -30], [-32, 25, -30], [0, 0, -1]);
+      addRectWithHole2D(-32, 40, -25, 0, 10, -12.5, 5, N, (x, y) => [x, y, -30], [0, 0, -1]);
+      addRectWithHole2D(-32, 40, 0, 25, 10, 12.5, 5, N, (x, y) => [x, y, -30], [0, 0, -1]);
+      addQuad([-40, -25, 30], [-32, -25, 30], [-32, 25, 30], [-40, 25, 30], [0, 0, 1]);
+      addQuad([-40, -25, -30], [-40, 25, -30], [-40, 25, -22], [-40, -25, -22], [-1, 0, 0]);
+      addQuad([-40, -25, -22], [-40, 25, -22], [-40, 25, -10], [-40, -25, -10], [-1, 0, 0]);
+      addRectWithHole2D(-25, 25, -10, 30, 0, 10, 6, N, (y, z) => [-40, y, z], [-1, 0, 0]);
+      addTri([-32, -25, -22], [-32, 0, -22], [-32, -25, -10], [1, 0, 0]);
+      addTri([-32, 0, -22], [-32, 25, -10], [-32, -25, -10], [1, 0, 0]);
+      addTri([-32, 0, -22], [-32, 25, -22], [-32, 25, -10], [1, 0, 0]);
+      addRectWithHole2D(-25, 25, -10, 30, 0, 10, 6, N, (y, z) => [-32, y, z], [1, 0, 0]);
+      addQuad([40, -25, -30], [40, 0, -30], [40, 0, -22], [40, -25, -22], [1, 0, 0]);
+      addQuad([40, 0, -30], [40, 25, -30], [40, 25, -22], [40, 0, -22], [1, 0, 0]);
+      for (const [y, ny] of [[-25, -1], [25, 1]]) {
+        addQuad([-40, y, -30], [-32, y, -30], [-32, y, -22], [-40, y, -22], [0, ny, 0]);
+        addQuad([-32, y, -30], [40, y, -30], [40, y, -22], [-32, y, -22], [0, ny, 0]);
+        addQuad([-40, y, -22], [-32, y, -22], [-32, y, -10], [-40, y, -10], [0, ny, 0]);
+        addQuad([-40, y, -10], [-32, y, -10], [-32, y, 30], [-40, y, 30], [0, ny, 0]);
+      }
+      addCylTube(regAngles, -30, -22, 5, 10, -12.5, "z", true);
+      addCylTube(regAngles, -30, -22, 5, 10, 12.5, "z", true);
+      addCylTube(regAngles, -40, -32, 6, 0, 10, "x", true);
+    } else if (key === "flange") {
+      zFloor = -7.2;
+      const thQuad = Array.from({ length: 9 }, (_, i) => -0.32 + 0.08 * i);
+      const gapSegs = 12;
+      const thGap = Array.from({ length: gapSegs }, (_, i) => 0.32 + (Math.PI / 2 - 0.64) * (i / gapSegs));
+      const allTh = [];
+      for (let k = 0; k < 4; k++) {
+        const base = k * (Math.PI / 2);
+        for (let i = 0; i < 8; i++) allTh.push(base + thQuad[i]);
+        for (let i = 0; i < gapSegs; i++) allTh.push(base + thGap[i]);
+      }
+      const mTot = allTh.length;
+      const ptPol = (R, t, z) => [R * Math.cos(t), R * Math.sin(t), z];
+      for (let i = 0; i < mTot; i++) {
+        const t0 = allTh[i], t1 = allTh[(i + 1) % mTot];
+        const tm = 0.5 * (t0 + (t1 > t0 ? t1 : t1 + Math.PI * 2));
+        for (const [z, nz] of [[7, 1], [-7, -1]]) {
+          addQuad(ptPol(15, t0, z), ptPol(24, t0, z), ptPol(24, t1, z), ptPol(15, t1, z), [0, 0, nz]);
+          addQuad(ptPol(46, t0, z), ptPol(50, t0, z), ptPol(50, t1, z), ptPol(46, t1, z), [0, 0, nz]);
+        }
+        const nOut0 = [Math.cos(t0), Math.sin(t0), 0], nOut1 = [Math.cos(t1), Math.sin(t1), 0], nOutM = [Math.cos(tm), Math.sin(tm), 0];
+        addQuad(ptPol(50, t0, -7), ptPol(50, t1, -7), ptPol(50, t1, 7), ptPol(50, t0, 7), nOutM, nOut0, nOut1, nOut1, nOut0);
+        const nIn0 = [-nOut0[0], -nOut0[1], 0], nIn1 = [-nOut1[0], -nOut1[1], 0], nInM = [-nOutM[0], -nOutM[1], 0];
+        addQuad(ptPol(15, t0, -7), ptPol(15, t1, -7), ptPol(15, t1, 7), ptPol(15, t0, 7), nInM, nIn0, nIn1, nIn1, nIn0);
+      }
+      const rSteps = 8;
+      const rs = Array.from({ length: rSteps + 1 }, (_, i) => 24 + (46 - 24) * (i / rSteps));
+      const gThs = Array.from({ length: gapSegs + 1 }, (_, i) => 0.32 + (Math.PI / 2 - 0.64) * (i / gapSegs));
+      for (let k = 0; k < 4; k++) {
+        const rot = k * (Math.PI / 2);
+        const cr = Math.cos(rot), sr = Math.sin(rot);
+        const rotXY = (x, y) => [x * cr - y * sr, x * sr + y * cr];
+        for (let ir = 0; ir < rSteps; ir++) {
+          const r0 = rs[ir], r1 = rs[ir + 1];
+          for (let ig = 0; ig < gapSegs; ig++) {
+            const gt0 = rot + gThs[ig], gt1 = rot + gThs[ig + 1];
+            addQuad(ptPol(r0, gt0, 7), ptPol(r1, gt0, 7), ptPol(r1, gt1, 7), ptPol(r0, gt1, 7), [0, 0, 1]);
+            addQuad(ptPol(r0, gt0, -7), ptPol(r1, gt0, -7), ptPol(r1, gt1, -7), ptPol(r0, gt1, -7), [0, 0, -1]);
+          }
+        }
+        const perim = [];
+        for (let i = 4; i < 8; i++) perim.push([46 * Math.cos(thQuad[i]), 46 * Math.sin(thQuad[i])]);
+        for (let ir = rSteps; ir > 0; ir--) perim.push([rs[ir] * Math.cos(0.32), rs[ir] * Math.sin(0.32)]);
+        for (let i = 8; i > 0; i--) perim.push([24 * Math.cos(thQuad[i]), 24 * Math.sin(thQuad[i])]);
+        for (let ir = 0; ir < rSteps; ir++) perim.push([rs[ir] * Math.cos(-0.32), rs[ir] * Math.sin(-0.32)]);
+        for (let i = 0; i < 4; i++) perim.push([46 * Math.cos(thQuad[i]), 46 * Math.sin(thQuad[i])]);
+        const phis = perim.map(([px, py]) => Math.atan2(py, px - 35));
+        const P = perim.length;
+        for (let i = 0; i < P; i++) {
+          const [bx0, by0] = rotXY(perim[i][0], perim[i][1]);
+          const [bx1, by1] = rotXY(perim[(i + 1) % P][0], perim[(i + 1) % P][1]);
+          const ph0 = phis[i], ph1 = phis[(i + 1) % P];
+          const [tx0, ty0] = rotXY(35 + 7 * Math.cos(ph0), 7 * Math.sin(ph0));
+          const [tx1, ty1] = rotXY(35 + 7 * Math.cos(ph1), 7 * Math.sin(ph1));
+          const [dx0, dy0] = rotXY(35 + 4.5 * Math.cos(ph0), 4.5 * Math.sin(ph0));
+          const [dx1, dy1] = rotXY(35 + 4.5 * Math.cos(ph1), 4.5 * Math.sin(ph1));
+          addQuad([bx0, by0, 7], [bx1, by1, 7], [tx1, ty1, 7], [tx0, ty0, 7], [0, 0, 1]);
+          addQuad([bx0, by0, -7], [bx1, by1, -7], [dx1, dy1, -7], [dx0, dy0, -7], [0, 0, -1]);
+          addQuad([dx0, dy0, 1], [tx0, ty0, 1], [tx1, ty1, 1], [dx1, dy1, 1], [0, 0, 1]);
+          let dph = ph1 - ph0; if (dph < 0) dph += Math.PI * 2;
+          const phm = ph0 + 0.5 * dph;
+          const [nx0, ny0] = rotXY(-Math.cos(ph0), -Math.sin(ph0));
+          const [nx1, ny1] = rotXY(-Math.cos(ph1), -Math.sin(ph1));
+          const [nxm, nym] = rotXY(-Math.cos(phm), -Math.sin(phm));
+          addQuad([tx0, ty0, 1], [tx1, ty1, 1], [tx1, ty1, 7], [tx0, ty0, 7], [nxm, nym, 0], [nx0, ny0, 0], [nx1, ny1, 0], [nx1, ny1, 0], [nx0, ny0, 0]);
+          addQuad([dx0, dy0, -7], [dx1, dy1, -7], [dx1, dy1, 1], [dx0, dy0, 1], [nxm, nym, 0], [nx0, ny0, 0], [nx1, ny1, 0], [nx1, ny1, 0], [nx0, ny0, 0]);
         }
       }
     } else {
-      faces.push(...boxQuads(-45, 45, -45, 45, -10, 2));
-      faces.push(...boxQuads(-45, -25, -45, 45, 2, 10));
-      faces.push(...boxQuads(25, 45, -45, 45, 2, 10));
-      faces.push(...boxQuads(-25, 25, -45, -25, 2, 10));
-      faces.push(...boxQuads(-25, 25, 25, 45, 2, 10));
-      for (const [hx, hy] of [[35,35],[-35,35],[-35,-35],[35,-35]]) {
-        const r = [];
-        for (let i = 0; i <= 20; i++) { const a = (i/20)*Math.PI*2; r.push([hx+3.3*Math.cos(a), hy+3.3*Math.sin(a), 10.2]); }
-        rings.push(r);
+      zFloor = -10.2;
+      const xs = [-45, -25, 25, 45], ys = [-45, -25, 25, 45];
+      for (let ix = 0; ix < 3; ix++) {
+        for (let iy = 0; iy < 3; iy++) {
+          const x0 = xs[ix], x1 = xs[ix + 1], y0 = ys[iy], y1 = ys[iy + 1];
+          const isCorner = (ix === 0 || ix === 2) && (iy === 0 || iy === 2);
+          const isCenter = ix === 1 && iy === 1;
+          if (isCorner) {
+            const cx = 0.5 * (x0 + x1), cy = 0.5 * (y0 + y1);
+            addRectWithHole2D(x0, x1, y0, y1, cx, cy, 3.3, N, (x, y) => [x, y, 10], [0, 0, 1]);
+            addRectWithHole2D(x0, x1, y0, y1, cx, cy, 3.3, N, (x, y) => [x, y, -10], [0, 0, -1]);
+            addCylTube(regAngles, -10, 10, 3.3, cx, cy, "z", true);
+          } else if (isCenter) {
+            addQuad([x0, y0, 2], [x1, y0, 2], [x1, y1, 2], [x0, y1, 2], [0, 0, 1]);
+            addQuad([x0, y0, -10], [x1, y0, -10], [x1, y1, -10], [x0, y1, -10], [0, 0, -1]);
+          } else {
+            addQuad([x0, y0, 10], [x1, y0, 10], [x1, y1, 10], [x0, y1, 10], [0, 0, 1]);
+            addQuad([x0, y0, -10], [x1, y0, -10], [x1, y1, -10], [x0, y1, -10], [0, 0, -1]);
+          }
+        }
+      }
+      addQuad([-25, -25, 2], [25, -25, 2], [25, -25, 10], [-25, -25, 10], [0, 1, 0]);
+      addQuad([-25, 25, 2], [25, 25, 2], [25, 25, 10], [-25, 25, 10], [0, -1, 0]);
+      addQuad([-25, -25, 2], [-25, 25, 2], [-25, 25, 10], [-25, -25, 10], [1, 0, 0]);
+      addQuad([25, -25, 2], [25, 25, 2], [25, 25, 10], [25, -25, 10], [-1, 0, 0]);
+      for (let i = 0; i < 3; i++) {
+        addQuad([xs[i], -45, -10], [xs[i + 1], -45, -10], [xs[i + 1], -45, 10], [xs[i], -45, 10], [0, -1, 0]);
+        addQuad([xs[i], 45, -10], [xs[i + 1], 45, -10], [xs[i + 1], 45, 10], [xs[i], 45, 10], [0, 1, 0]);
+        addQuad([-45, ys[i], -10], [-45, ys[i + 1], -10], [-45, ys[i + 1], 10], [-45, ys[i], 10], [-1, 0, 0]);
+        addQuad([45, ys[i], -10], [45, ys[i + 1], -10], [45, ys[i + 1], 10], [45, ys[i], 10], [1, 0, 0]);
       }
     }
-    return { faces, rings };
+
+    // Extract exact B-Rep sharp feature edges (adjacent face normal angle > ~23 deg)
+    const edgeMap = new Map();
+    const kPt = (p) => `${Math.round(p[0] * 200)},${Math.round(p[1] * 200)},${Math.round(p[2] * 200)}`;
+    for (const [p0, p1, p2, fn] of trisForEdges) {
+      const vs = [[kPt(p0), p0], [kPt(p1), p1], [kPt(p2), p2]];
+      for (let i = 0; i < 3; i++) {
+        const [ka, pa] = vs[i], [kb, pb] = vs[(i + 1) % 3];
+        const ek = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+        let rec = edgeMap.get(ek);
+        if (!rec) { rec = { pa, pb, n1: fn, n2: null }; edgeMap.set(ek, rec); }
+        else { rec.n2 = fn; }
+      }
+    }
+    const edgePos = [];
+    edgeMap.forEach((rec) => {
+      if (!rec.n2 || vDot(rec.n1, rec.n2) < 0.92) {
+        edgePos.push(rec.pa[0], rec.pa[1], rec.pa[2], rec.pb[0], rec.pb[1], rec.pb[2]);
+      }
+    });
+
+    // Datum floor grid lines
+    const gridPos = [];
+    for (let g = -60; g <= 60; g += 15) {
+      gridPos.push(-60, g, zFloor, 60, g, zFloor);
+      gridPos.push(g, -60, zFloor, g, 60, zFloor);
+    }
+
+    return {
+      pos: new Float32Array(pos),
+      nrm: new Float32Array(nrm),
+      triVertCount: pos.length / 3,
+      edgePos: new Float32Array(edgePos),
+      edgeVertCount: edgePos.length / 3,
+      gridPos: new Float32Array(gridPos),
+      gridVertCount: gridPos.length / 3
+    };
   }
 
-  function xf([x, y, z]) {
-    const cy = Math.cos(rotY), sy = Math.sin(rotY);
-    const x1 = x * cy - y * sy, y1 = x * sy + y * cy;
-    const cx = Math.cos(rotX), sx = Math.sin(rotX);
-    return [x1, y1 * cx - z * sx, y1 * sx + z * cx];
+  let solidProg = null, lineProg = null;
+  const gpuCache = {};
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    return p;
+  }
+
+  function initWebGLResources() {
+    if (!gl || solidProg) return;
+    const vsSolid = `
+      attribute vec3 aPos;
+      attribute vec3 aNorm;
+      uniform mat3 uRot;
+      uniform float uDist;
+      uniform vec2 uProj;
+      varying vec3 vNorm;
+      varying vec3 vEyePos;
+      void main() {
+        vec3 cp = uRot * aPos;
+        vec3 ep = vec3(cp.x, cp.y, cp.z - uDist);
+        vEyePos = ep;
+        vNorm = normalize(uRot * aNorm);
+        float zEye = -ep.z;
+        float n = 25.0, f = 900.0;
+        gl_Position = vec4(ep.x * uProj.x, ep.y * uProj.y, ((f + n) / (f - n)) * zEye - (2.0 * f * n) / (f - n), zEye);
+      }
+    `;
+    const fsSolid = `
+      precision mediump float;
+      varying vec3 vNorm;
+      varying vec3 vEyePos;
+      uniform vec3 uBase;
+      uniform float uAlpha;
+      void main() {
+        vec3 N = normalize(vNorm);
+        if (!gl_FrontFacing) N = -N;
+        vec3 V = normalize(-vEyePos);
+        vec3 L1 = normalize(vec3(-0.42, 0.62, 0.66));
+        vec3 L2 = normalize(vec3(0.65, -0.28, 0.70));
+        vec3 H1 = normalize(L1 + V);
+        float diff1 = max(dot(N, L1), 0.0);
+        float diff2 = max(dot(N, L2), 0.0);
+        float hemi = 0.5 + 0.5 * N.y;
+        float spec = pow(max(dot(N, H1), 0.0), 34.0) * 0.24;
+        vec3 col = uBase * (0.34 + 0.14 * hemi + 0.44 * diff1 + 0.16 * diff2) + vec3(spec);
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), uAlpha);
+      }
+    `;
+    const vsLine = `
+      attribute vec3 aPos;
+      uniform mat3 uRot;
+      uniform float uDist;
+      uniform vec2 uProj;
+      void main() {
+        vec3 cp = uRot * aPos;
+        vec3 ep = vec3(cp.x, cp.y, cp.z - uDist);
+        float zEye = -ep.z;
+        float n = 25.0, f = 900.0;
+        gl_Position = vec4(ep.x * uProj.x, ep.y * uProj.y, ((f + n) / (f - n)) * zEye - (2.0 * f * n) / (f - n), zEye);
+      }
+    `;
+    const fsLine = `
+      precision mediump float;
+      uniform vec4 uColor;
+      void main() {
+        gl_FragColor = uColor;
+      }
+    `;
+    solidProg = createProgram(vsSolid, fsSolid);
+    lineProg = createProgram(vsLine, fsLine);
+  }
+
+  function getGpuBuffers(key) {
+    if (gpuCache[key]) return gpuCache[key];
+    const d = buildManifoldPartData(key);
+    const mkBuf = (arr) => {
+      const b = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+      return b;
+    };
+    gpuCache[key] = {
+      posBuf: mkBuf(d.pos),
+      nrmBuf: mkBuf(d.nrm),
+      triVertCount: d.triVertCount,
+      edgeBuf: mkBuf(d.edgePos),
+      edgeVertCount: d.edgeVertCount,
+      gridBuf: mkBuf(d.gridPos),
+      gridVertCount: d.gridVertCount
+    };
+    return gpuCache[key];
+  }
+
+  function renderTriad(ca, sa, ce, se) {
+    const dpr = window.devicePixelRatio || 1;
+    const tw = Math.round(78 * dpr), th = Math.round(78 * dpr);
+    if (triadCanvas.width !== tw || triadCanvas.height !== th) {
+      triadCanvas.width = tw;
+      triadCanvas.height = th;
+    }
+    triadCtx.clearRect(0, 0, tw, th);
+    const ox = 36 * dpr, oy = th - 32 * dpr, len = 23 * dpr;
+    const xfVec = ([x, y, z]) => [
+      ca * x + sa * y,
+      -sa * se * x + ca * se * y + ce * z,
+      sa * ce * x - ca * ce * y + se * z
+    ];
+    const axes = [
+      { v: [1, 0, 0], c: "#ef4444", lbl: "X" },
+      { v: [0, 1, 0], c: "#10b981", lbl: "Y" },
+      { v: [0, 0, 1], c: "#3b82f6", lbl: "Z" }
+    ].map((a) => ({ ...a, r: xfVec(a.v) })).sort((a, b) => a.r[2] - b.r[2]);
+
+    triadCtx.font = `700 ${10 * dpr}px 'JetBrains Mono', Consolas, monospace`;
+    triadCtx.textAlign = "center";
+    triadCtx.textBaseline = "middle";
+    for (const ax of axes) {
+      const ex = ox + ax.r[0] * len, ey = oy - ax.r[1] * len;
+      triadCtx.beginPath();
+      triadCtx.moveTo(ox, oy);
+      triadCtx.lineTo(ex, ey);
+      triadCtx.strokeStyle = ax.c;
+      triadCtx.lineWidth = 1.9 * dpr;
+      triadCtx.stroke();
+      const lx2 = ox + ax.r[0] * (len + 9 * dpr), ly2 = oy - ax.r[1] * (len + 9 * dpr);
+      triadCtx.fillStyle = ax.c;
+      triadCtx.fillText(ax.lbl, lx2, ly2);
+    }
   }
 
   function render3D() {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = canvas.getBoundingClientRect();
     if (rect.width > 0 && (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr))) {
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
     }
+    const ca = Math.cos(az), sa = Math.sin(az);
+    const ce = Math.cos(el), se = Math.sin(el);
+    renderTriad(ca, sa, ce, se);
+
+    if (!gl) return;
+    initWebGLResources();
+    const bufs = getGpuBuffers(activeId);
     const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
+    gl.viewport(0, 0, W, H);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clearDepth(1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+
+    const rotMat = new Float32Array([
+      ca, -sa * se,  sa * ce,
+      sa,  ca * se, -ca * ce,
+       0,       ce,       se
+    ]);
+    const dist = (activeId === "pocket" ? 245 : (activeId === "flange" ? 235 : 225)) / zoom;
+    const f = 1.0 / Math.tan((28 * Math.PI / 180) * 0.5);
+    const aspect = W / Math.max(1, H);
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    const scale = Math.min(W, H) * 0.0068 * zoom;
-    const mesh = getMesh(activeId);
 
-    // Subtle Perspective CAD Datum Floor Grid
-    const zFloor = activeId === "bracket" ? -30.2 : (activeId === "flange" ? -7.2 : -10.2);
-    const projPt = (pt) => {
-      const [px, py, pz] = xf(pt);
-      const p = 440 / (440 - pz);
-      return [W / 2 + px * scale * p, H / 2 - py * scale * p];
+    const drawLines = (buffer, count, rgba) => {
+      gl.useProgram(lineProg);
+      gl.uniformMatrix3fv(gl.getUniformLocation(lineProg, "uRot"), false, rotMat);
+      gl.uniform1f(gl.getUniformLocation(lineProg, "uDist"), dist);
+      gl.uniform2f(gl.getUniformLocation(lineProg, "uProj"), f / aspect, f);
+      gl.uniform4fv(gl.getUniformLocation(lineProg, "uColor"), rgba);
+      const loc = gl.getAttribLocation(lineProg, "aPos");
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.LINES, 0, count);
     };
-    ctx.lineWidth = 0.85 * dpr;
-    for (let g = -60; g <= 60; g += 15) {
-      const isAxis = g === 0;
-      ctx.strokeStyle = isAxis
-        ? (isDark ? "rgba(148,163,184,0.28)" : "rgba(71,85,105,0.26)")
-        : (isDark ? "rgba(148,163,184,0.11)" : "rgba(100,116,139,0.14)");
-      const [ax0, ay0] = projPt([-60, g, zFloor]);
-      const [ax1, ay1] = projPt([60, g, zFloor]);
-      ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1); ctx.stroke();
-      const [bx0, by0] = projPt([g, -60, zFloor]);
-      const [bx1, by1] = projPt([g, 60, zFloor]);
-      ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(bx1, by1); ctx.stroke();
-    }
 
-    const polys = mesh.faces.map((f) => {
-      const tv = f.v.map(xf), tn = xf(f.n);
-      const avgZ = tv.reduce((s, p) => s + p[2], 0) / tv.length;
-      const pts = tv.map(([px, py, pz]) => {
-        const p = 440 / (440 - pz);
-        return [W / 2 + px * scale * p, H / 2 - py * scale * p];
-      });
-      return { pts, tn, avgZ };
-    }).sort((a, b) => a.avgZ - b.avgZ);
+    // 1. Datum Floor Grid
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    drawLines(bufs.gridBuf, bufs.gridVertCount, isDark ? [0.58, 0.64, 0.72, 0.14] : [0.39, 0.45, 0.55, 0.18]);
 
-    for (const poly of polys) {
-      ctx.beginPath();
-      poly.pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-      ctx.closePath();
-      if (!isWireframe) {
-        const dot = Math.max(0, poly.tn[0] * -0.35 + poly.tn[1] * 0.45 + poly.tn[2] * 0.82);
-        const v = Math.round((isDark ? 88 : 138) + (isDark ? 128 : 102) * (0.35 + 0.65 * dot));
-        ctx.fillStyle = `rgb(${v - 6}, ${v}, ${Math.min(255, v + 10)})`;
-        ctx.fill();
-        ctx.strokeStyle = isDark ? "rgba(15,18,24,0.65)" : "rgba(51,65,85,0.32)";
-        ctx.lineWidth = 1.0 * dpr;
-        ctx.stroke();
-      } else {
-        ctx.strokeStyle = isDark ? "#93c5fd" : "#1d4ed8";
-        ctx.lineWidth = 1.2 * dpr;
-        ctx.stroke();
-      }
-    }
+    // 2. Solid B-Rep Mesh (with hardware polygon offset so sharp edges never Z-fight)
+    gl.useProgram(solidProg);
+    gl.uniformMatrix3fv(gl.getUniformLocation(solidProg, "uRot"), false, rotMat);
+    gl.uniform1f(gl.getUniformLocation(solidProg, "uDist"), dist);
+    gl.uniform2f(gl.getUniformLocation(solidProg, "uProj"), f / aspect, f);
+    const baseCol = isDark ? [0.76, 0.80, 0.86] : [0.80, 0.84, 0.90];
+    gl.uniform3fv(gl.getUniformLocation(solidProg, "uBase"), baseCol);
 
-    ctx.strokeStyle = isWireframe ? "#10b981" : "#1e293b";
-    ctx.lineWidth = 1.6 * dpr;
-    for (const r of mesh.rings) {
-      ctx.beginPath();
-      r.forEach((pt, i) => {
-        const [px, py, pz] = xf(pt);
-        const p = 440 / (440 - pz);
-        const sx = W / 2 + px * scale * p, sy = H / 2 - py * scale * p;
-        i === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
-      });
-      ctx.stroke();
-    }
+    const pLoc = gl.getAttribLocation(solidProg, "aPos");
+    const nLoc = gl.getAttribLocation(solidProg, "aNorm");
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.posBuf);
+    gl.enableVertexAttribArray(pLoc);
+    gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.nrmBuf);
+    gl.enableVertexAttribArray(nLoc);
+    gl.vertexAttribPointer(nLoc, 3, gl.FLOAT, false, 0, 0);
 
-    // Draw CAD XYZ Axis Triad at bottom-left
-    const ox = 42 * dpr, oy = H - 38 * dpr, alen = 24 * dpr;
-    const axes = [
-      { v: [1,0,0], c: "#ef4444", lbl: "X" },
-      { v: [0,1,0], c: "#10b981", lbl: "Y" },
-      { v: [0,0,1], c: "#3b82f6", lbl: "Z" }
-    ];
-    ctx.font = `600 ${10 * dpr}px monospace`;
-    for (const ax of axes) {
-      const [rx, ry] = xf(ax.v);
-      const ex = ox + rx * alen, ey = oy - ry * alen;
-      ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(ex, ey);
-      ctx.strokeStyle = ax.c;
-      ctx.lineWidth = 1.8 * dpr;
-      ctx.stroke();
-      ctx.fillStyle = ax.c;
-      ctx.fillText(ax.lbl, ex + 3 * dpr, ey + 3 * dpr);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.4, 1.4);
+
+    if (!isWireframe) {
+      gl.disable(gl.BLEND);
+      gl.uniform1f(gl.getUniformLocation(solidProg, "uAlpha"), 1.0);
+      gl.drawArrays(gl.TRIANGLES, 0, bufs.triVertCount);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+
+      // 3. Occluded Sharp B-Rep Feature Edges
+      gl.enable(gl.BLEND);
+      drawLines(bufs.edgeBuf, bufs.edgeVertCount, isDark ? [0.06, 0.08, 0.12, 0.88] : [0.12, 0.16, 0.23, 0.78]);
+    } else {
+      // Technical X-Ray Hidden-Line Wireframe Mode: write depth with faint fill, draw dim hidden edges + crisp visible edges
+      gl.uniform1f(gl.getUniformLocation(solidProg, "uAlpha"), isDark ? 0.14 : 0.22);
+      gl.drawArrays(gl.TRIANGLES, 0, bufs.triVertCount);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+
+      gl.depthMask(false);
+      gl.depthFunc(gl.GREATER);
+      drawLines(bufs.edgeBuf, bufs.edgeVertCount, isDark ? [0.38, 0.65, 0.98, 0.20] : [0.11, 0.31, 0.85, 0.18]);
+      gl.depthFunc(gl.LEQUAL);
+      drawLines(bufs.edgeBuf, bufs.edgeVertCount, isDark ? [0.58, 0.78, 0.99, 0.96] : [0.11, 0.31, 0.85, 0.95]);
+      gl.depthMask(true);
     }
   }
 
   canvas.addEventListener("pointerdown", (e) => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    rotY += (e.clientX - lx) * 0.011;
-    rotX = Math.max(-1.5, Math.min(1.5, rotX + (e.clientY - ly) * 0.011));
+    az -= (e.clientX - lx) * 0.0105;
+    el = Math.max(-1.48, Math.min(1.55, el + (e.clientY - ly) * 0.0105));
     lx = e.clientX; ly = e.clientY;
     render3D();
   });
   canvas.addEventListener("pointerup", () => { dragging = false; });
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    zoom = Math.max(0.6, Math.min(1.85, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+    zoom = Math.max(0.62, Math.min(1.9, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
     render3D();
   }, { passive: false });
   window.addEventListener("resize", render3D);
@@ -1855,9 +2193,9 @@ footer.studio-footer {
       } else {
         document.querySelectorAll(".cam-bar button[data-view]:not([data-view='wire'])").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
-        if (v === "iso")   { rotX = -0.54; rotY = 0.66; zoom = 1.0; }
-        if (v === "top")   { rotX = 0.0;   rotY = 0.0;  zoom = 1.0; }
-        if (v === "front") { rotX = -1.52; rotY = 0.0;  zoom = 1.0; }
+        if (v === "iso")   { az = 0.64; el = 0.60; zoom = 1.0; }
+        if (v === "top")   { az = 0.0;  el = Math.PI / 2; zoom = 1.0; }
+        if (v === "front") { az = 0.0;  el = 0.0; zoom = 1.0; }
       }
       render3D();
     };
