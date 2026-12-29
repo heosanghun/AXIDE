@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<!--[if IE 8]><html class="ie" xmlns="http://www.w3.org/1999/xhtml" xml:lang="ko-KR" lang="ko-KR"> <![endif]-->
+<!--[if (gte IE 9)|!(IE)]><!-->
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ko-KR" lang="ko-KR">
+<!--<![endif]-->
+
+<head>
+    <meta charset="utf-8">
+    <title>금융투자 | AXIDE — AI의 판단을 나중에 증명할 수 있게</title>
+    <meta name="author" content="AXIDE(법인 설립 준비 중)">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="description"
+        content="금융투자 AI가 무엇을 보고 어떤 결정을 했는지 한 줄씩 봉인하고, 기록이 바뀌면 어느 줄인지 찾아내는 AXIDE의 감사 기술을 소개합니다.">
+
+    <!-- font -->
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
+    <link rel="stylesheet" href="assets/icon/icomoon/style.css">
+    <!-- css -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="assets/css/animate.css">
+
+    <link rel="stylesheet" href="assets/css/slick.css">
+    <link rel="stylesheet" href="assets/css/slick.theme.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
+    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230a">
+    <link rel="stylesheet" type="text/css" href="assets/css/rsi.css?v=20261229e">
+    <link rel="stylesheet" type="text/css" href="assets/css/fin.css?v=20261230a">
+
+    <!-- Favicon and Touch Icons  -->
+    <link rel="shortcut icon" href="assets/images/logo/favicon.svg?v=20261105v99">
+    <link rel="apple-touch-icon-precomposed" href="assets/images/logo/favicon.svg?v=20261105v99">
+</head>
+
+<body class="counter-scroll">
+    <!-- Scroll Top -->
+    <button id="goTop">
+        <span class="border-progress"></span>
+        <span class="ic-wrap">
+            <span class="icon icon-long-arrow-alt-up-solid"></span>
+        </span>
+    </button>
+    <!-- /Scroll Top -->
+
+    <!-- #wrapper -->
+    <main id="wrapper">
+
+        <!-- Header -->
+        <header class="tf-header header1">
+            <div class="header-inner">
+                <a href="index.html" class="logo-site axide-luxury-brand">
+                    <span class="axide-emblem-jewel">
+                        <img src="assets/images/logo/axide-emblem.png?v=20261105v99" alt="AXIDE 3D Sovereign AI Emblem" decoding="async">
+                    </span>
+                    <span class="axide-brand-copy">
+                        <span class="axide-brand-row">
+                            <span class="axide-brand-word">AXIDE</span>
+                            <span class="axide-brand-dot"></span>
+                            <span class="axide-brand-ai">AI</span>
+                        </span>
+                        <span class="axide-brand-sub">SOVEREIGN AI · COGNI-OS</span>
+                    </span>
+                </a>
+                <div class="box-navigation">
+                    <ul class="nav-menu-main">
+                        <li class="menu-item has-child">
+                            <a href="index.html" class="item-link link1">홈</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item"><a href="index.html" class="item-link link1">홈 01 — 방산 폐쇄망 AI 표준</a></li>
+                                <li class="sub-menu-item"><a href="index-v2.html" class="item-link link1">홈 02 — 소버린 AI 모션</a></li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child">
+                            <a href="about.html" class="item-link link1">회사소개</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item"><a href="about.html" class="item-link link1">회사소개 &amp; 리더십</a></li>
+                                <li class="sub-menu-item"><a href="ci-philosophy.html" class="item-link link1">CI 로고 철학 (X·Y·T 월드모델)</a></li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child">
+                            <a href="story.html" class="item-link link1">창업 스토리</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item"><a href="story.html#act-origin" class="item-link link1">Act 1. 한글 모듈 → 3D 12년 → Cogni-OS</a></li>
+                                <li class="sub-menu-item"><a href="story.html#act-hangul-archive" class="item-link link1">Act 1-B. 한글사랑 영상 &amp; 전시 아카이브</a></li>
+                                <li class="sub-menu-item"><a href="story.html#story-prologue" class="item-link link1">Act 2. 폐쇄망 작동 흐름 &amp; 방산 부품 여권</a></li>
+                                <li class="sub-menu-item"><a href="story.html#act-journey" class="item-link link1">Act 3. 50번째 전화 &amp; 현장의 증명</a></li>
+                                <li class="sub-menu-item"><a href="story.html#act-vision" class="item-link link1">Epilogue. 대전의 중심축 · 3막 비전</a></li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child at-area" data-area="1">
+                            <a href="service.html" class="item-link link1">정밀가공·방산</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item has-child">
+                                    <a href="service.html" class="item-link link1">솔루션</a>
+                                    <ul class="at-sub2">
+                                        <li><a href="service.html" class="item-link link1">Cogni-OS 3층 아키텍처 &amp; 하드웨어</a></li>
+                                        <li><a href="service.html#core-4-technologies" class="item-link link1">Cogni-OS 4대 핵심 기술 도해</a></li>
+                                        <li><a href="service-single.html" class="item-link link1">방산 부품 여권 (Part Passport v1)</a></li>
+                                        <li><a href="cogni-studio-demo.html" class="item-link link1">Cogni-OS 가공 스튜디오 체험 (도면→G-code)</a></li>
+                                        <li><a href="self-improvement.html" class="item-link link1">재귀적 자기개선 (스스로 고치는 가공)</a></li>
+                                        <li><a href="https://simsreality.app" target="_blank" rel="noopener noreferrer" class="item-link link1">월드모델 (World Model ↗)</a></li>
+                                    </ul>
+                                </li>
+                                <li class="sub-menu-item has-child">
+                                    <a href="work.html" class="item-link link1">실증사례</a>
+                                    <ul class="at-sub2">
+                                        <li><a href="work.html" class="item-link link1">공급계약 &amp; 5단계 진화 로드맵</a></li>
+                                        <li><a href="work-single.html" class="item-link link1">아주산업 1호 계약 &amp; 도면 복원 실측</a></li>
+                                    </ul>
+                                </li>
+                                <li class="sub-menu-item has-child">
+                                    <a href="blog-standard.html" class="item-link link1">기술·규제 백서</a>
+                                    <ul class="at-sub2">
+                                        <li><a href="blog-standard.html" class="item-link link1">기술 백서 &amp; 규제 브리핑</a></li>
+                                        <li><a href="blog-two-columns.html" class="item-link link1">기술 아카이브 (2열)</a></li>
+                                        <li><a href="blog-three-columns.html" class="item-link link1">기술 아카이브 (3열)</a></li>
+                                        <li><a href="blog-single.html" class="item-link link1">DEQ 상수 메모리 &amp; 감사 봉인 상세</a></li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child at-area" data-area="2">
+                            <a href="bio-research.html" class="item-link link1">바이오·신물질 연구</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item"><a href="bio-research.html#bio-alliance" class="item-link link1">Nature Biotech 공동연구 &amp; 서신</a></li>
+                                <li class="sub-menu-item"><a href="bio-research.html#bio-idp" class="item-link link1">무질서 단백질(IDP) &amp; EquiPhase DEQ</a></li>
+                                <li class="sub-menu-item"><a href="bio-research.html#bio-coscientist" class="item-link link1">폐쇄망 ADAS · 간암/간섬유화 AI</a></li>
+                                <li class="sub-menu-item"><a href="bio-research.html#bio-cell-sim" class="item-link link1">가상 세포 시뮬레이션 &amp; 신물질</a></li>
+                                <li class="sub-menu-item"><a href="bio-research.html#bio-confidence" class="item-link link1">난제 해결의 자신감 &amp; 글로벌 비전</a></li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child at-area" data-area="3">
+                            <a href="finance.html" class="item-link link1 active">금융투자</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item"><a href="finance.html#fin-try" class="item-link link1">봉인 기록 직접 고쳐 보기</a></li>
+                                <li class="sub-menu-item"><a href="finance.html#fin-flow" class="item-link link1">금융 AI 감사 3단계</a></li>
+                            </ul>
+                        </li>
+                        <li class="menu-item">
+                            <a href="contact.html" class="item-link link1">도입문의</a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="#" class="tf-btn style-1 open-mb-menu mobile-menu d-lg-none d-flex">
+                    <i class="icon icon-grip-lines-solid"></i>
+                </a>
+            </div>
+        </header>
+        <!-- /Header -->
+
+        <section class="rsi axide-no-i18n fin fin-hero">
+            <div class="fin-view" aria-hidden="true"></div>
+            <div class="rsi-copy">
+                <h1 data-en="Every AI decision, <br>provable later">AI의 판단을, <br>나중에 증명할 수 있게</h1>
+                <p data-en="What an investment AI saw and what it decided is sealed one line at a time. If anyone changes the record, the exact line shows.">금융투자 AI가 무엇을 보고 어떤 결정을 했는지 한 줄씩 봉인합니다. 누가 기록을 고치면 어느 줄인지 바로 드러납니다.</p>
+                <div class="at-btns"><a class="tf-btn" href="#fin-try" data-en="Try changing a record">기록 직접 고쳐 보기</a><a class="tf-btn-2" href="contact.html" data-en="Contact us">도입 문의</a></div>
+            </div>
+            <span class="fin-note" data-en="Sample records">예시 기록</span>
+        </section>
+
+        <section class="rsi axide-no-i18n rsi-text fin" id="fin-try">
+            <h2 data-en="Change one character">한 글자만 고쳐 보세요</h2>
+            <p data-en="Each line is sealed together with the seal of the line before it. This is real SHA-256, calculated in your browser. Nothing is sent.">각 줄은 앞 줄의 봉인값과 함께 묶여 봉인됩니다. 이 브라우저에서 실제 SHA-256으로 계산하며, 어디로도 보내지 않습니다.</p>
+            <div class="fin-bar"><p class="fin-state" role="status"></p><div class="at-btns"><button type="button" class="tf-btn" data-act="break" data-en="Change line 4">4번째 줄 바꾸기</button><button type="button" class="tf-btn-2" data-act="reset" data-en="Restore">되돌리기</button></div></div>
+            <ol class="fin-log"></ol>
+            <p class="fin-foot" data-en="Recalculating every seal to hide a change is stopped separately: the last seal carries an Ed25519 digital signature.">봉인값을 처음부터 다시 계산해 숨기는 일은 마지막 봉인에 붙는 Ed25519 전자서명이 따로 막습니다. 이 화면에서는 전자서명 단계를 뺐습니다.</p>
+        </section>
+
+        <section class="rsi axide-no-i18n rsi-text fin" id="fin-flow">
+            <h2 data-en="Stop, replay, submit">멈추고, 다시 보여 주고, 제출합니다</h2>
+            <p data-en="An example of a payment AI acting outside what it was allowed to do.">결제 AI가 맡은 범위를 벗어났을 때를 예로 든 장면입니다.</p>
+            <div class="fin-steps">
+                <figure><img src="assets/images/story/finance-audit-step1-hold.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"><figcaption><h3 data-en="Stop">멈춥니다</h3><p data-en="A payment or order outside the agreed scope is put on hold, and the person's approval goes into the record.">맡긴 범위를 벗어난 결제나 주문은 보류하고, 사람의 승인까지 기록에 남깁니다.</p></figcaption></figure>
+                <figure><img src="assets/images/story/finance-audit-step2-timeline.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"><figcaption><h3 data-en="Replay">다시 보여 줍니다</h3><p data-en="When a customer objects, the decision is replayed in order from the sealed record.">고객이 이의를 제기하면 봉인된 기록으로 판단 과정을 순서대로 재현합니다.</p></figcaption></figure>
+                <figure><img src="assets/images/story/finance-audit-step3-report.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"><figcaption><h3 data-en="Submit">제출합니다</h3><p data-en="The same record becomes an audit report.">같은 기록을 감사 보고서로 만들어 제출합니다.</p></figcaption></figure>
+            </div>
+        </section>
+
+        <section class="rsi axide-no-i18n rsi-text fin">
+            <h2 data-en="Where it stands today">지금 어디까지 왔나</h2>
+            <div class="rsi-defs">
+                <div>
+                    <section><h3 data-en="Runs inside a closed network">폐쇄망 안에서 돌아갑니다</h3><p data-en="The AI and its records stay on a workstation inside the company, to fit network separation rules in finance.">금융권 망분리 환경에 맞춰 AI와 기록을 모두 사내 워크스테이션 안에 둡니다.</p></section>
+                    <section><h3 data-en="Joint research under review">공동연구를 검토하는 단계입니다</h3><p data-en="We are reviewing joint research on audit records for internal financial AI. It is not yet in service at a financial company.">금융 내부망 AI의 감사 기록을 주제로 공동연구를 검토하고 있습니다. 금융사에서 운영 중인 서비스는 아직 없습니다.</p></section>
+                </div>
+                <div>
+                    <section><h3 data-en="Not investment advice">투자 권유가 아닙니다</h3><p data-en="This page introduces a technology. It does not recommend any product or promise a return.">이 페이지는 기술 소개입니다. 특정 상품을 추천하거나 수익을 약속하지 않습니다.</p></section>
+                </div>
+            </div>
+            <div class="at-btns"><a class="tf-btn" href="contact.html" data-en="Discuss joint research">공동연구 문의</a></div>
+        </section>
+
+
+        <footer>
+            <div class="footer-image">
+                <img class="effectFade fadeUp" src="assets/images/logo/logo-footer.png" alt="AXIDE Watermark" decoding="async" loading="lazy">
+            </div>
+            <div class="container">
+                <div class="footer-content">
+                    <a href="index.html" class="footer-logo axide-footer-brand">
+                        <span class="axide-footer-emblem">
+                            <img src="assets/images/logo/axide-emblem.png?v=20261105v99" alt="AXIDE Sovereign AI 3D Emblem" decoding="async" loading="lazy">
+                        </span>
+                        <span class="axide-footer-word-row">
+                            <span class="axide-footer-word">AXIDE</span>
+                            <span class="axide-brand-dot"></span>
+                            <span class="axide-brand-ai">AI</span>
+                        </span>
+                        <span class="axide-footer-tag">SOVEREIGN DEFENSE AI · COGNI-OS</span>
+                    </a>
+                    <div class="title h6 fw-semibold">증명을 파는 회사 <br> AXIDE(법인 설립 준비 중)</div>
+                    <div class="text"><a href="contact.html#location">대전 방산혁신클러스터</a> · 대표 허상훈 · wwwhunycom@naver.com</div>
+                    <div class="tf-social-1 justify-content-center">
+                        <a href="service.html" class="text-body-1 fw-semibold">
+                            Cogni-OS 3층 구조
+                            <div class="social-item">
+                                <i class="icon icon-arrow-top-right"></i>
+                            </div>
+                        </a>
+                        <a href="service-single.html" class="text-body-1 fw-semibold">
+                            방산 부품 여권 v1
+                            <div class="social-item">
+                                <i class="icon icon-arrow-top-right"></i>
+                            </div>
+                        </a>
+                        <a href="https://simsreality.app" target="_blank" rel="noopener noreferrer" class="text-body-1 fw-semibold">
+                            월드모델 (World Model)
+                            <div class="social-item">
+                                <i class="icon icon-arrow-top-right"></i>
+                            </div>
+                        </a>
+                        <a href="blog-standard.html" class="text-body-1 fw-semibold">
+                            기술·규제 백서
+                            <div class="social-item">
+                                <i class="icon icon-arrow-top-right"></i>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <ul class="footer-links d-flex gap-24 align-items-center">
+                        <li>
+                            <a href="about.html" class="fw-semibold link-underline link1">회사소개</a>
+                        </li>
+                        <li>
+                            <a href="story.html" class="fw-semibold link-underline link1">창업 스토리</a>
+                        </li>
+                        <li>
+                            <a href="service.html" class="fw-semibold link-underline link1">정밀가공·방산</a>
+                        </li>
+                        <li>
+                            <a href="bio-research.html" class="fw-semibold link-underline link1">바이오·신물질 연구</a>
+                        </li>
+                        <li>
+                            <a href="finance.html" class="fw-semibold link-underline link1">금융투자</a>
+                        </li>
+                        <li>
+                            <a href="contact.html" class="fw-semibold link-underline link1">도입문의</a>
+                        </li>
+                    </ul>
+                    <p class="text-secondary coppy-rights text-center">© 2026 AXIDE(법인 설립 준비 중). All Rights Reserved. | 특허 제10-2973709호 · PCT/KR2026/011625</p>
+                    <a href="#" class="action-go-top d-flex gap-8 align-items-center justify-content-end link1">
+                        <span class="fw-semibold">맨 위로</span>
+                        <i class="icon icon-long-arrow-alt-up-solid fs-20"></i>
+                    </a>
+                </div>
+            </div>
+        </footer>
+        <!-- /footer -->
+    </main>
+    <!-- /wrapper -->
+
+    <!-- Mobile Menu -->
+    <div class="offcanvas-menu">
+        <div class="offcanvas-content">
+            <div class="container h-100">
+                <div class="offcanvas-content_wrapin">
+                    <div class="canvas_head">
+                        <a href="index.html" class="logo-site axide-luxury-brand">
+                            <span class="axide-emblem-jewel">
+                                <img src="assets/images/logo/axide-emblem.png?v=20261105v99" alt="AXIDE 3D Sovereign AI Emblem" decoding="async" loading="lazy">
+                            </span>
+                            <span class="axide-brand-copy">
+                                <span class="axide-brand-row">
+                                    <span class="axide-brand-word">AXIDE</span>
+                                    <span class="axide-brand-dot"></span>
+                                    <span class="axide-brand-ai">AI</span>
+                                </span>
+                                <span class="axide-brand-sub">SOVEREIGN AI · COGNI-OS</span>
+                            </span>
+                        </a>
+                        <div class="btn-mobile-menu close-mb-menu text-caption link">
+                            <i class="icon icon-close"></i>
+                            닫기
+                        </div>
+                    </div>
+                    <div class="canvas_center">
+                        <ul class="nav-ul-mb" id="mobile-menu">
+                            <li>
+                                <div class="item">
+                                    <div class="has-sub-menu">
+                                        <a href="#dropdown-menu-index" class="mb-menu-link text-display-1 collapsed" data-bs-toggle="collapse" aria-expanded="false" aria-controls="dropdown-menu-index"><span class="text">홈</span></a>
+                                        <div id="dropdown-menu-index" class="collapse" data-bs-parent="#mobile-menu">
+                                            <ul class="sub-nav-menu">
+                                                <li><a href="index.html" class="sub-nav-link text-white">홈 01 — 방산 폐쇄망 AI 표준</a></li>
+                                                <li><a href="index-v2.html" class="sub-nav-link text-white">홈 02 — 소버린 AI 모션</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <a href="about.html" class="mb-menu-link text-display-1"><span class="text">회사소개</span></a>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <a href="story.html" class="mb-menu-link text-display-1"><span class="text">창업 스토리</span></a>
+                                </div>
+                            </li>
+                            <li data-area="1">
+                                <div class="item">
+                                    <div class="has-sub-menu">
+                                        <a href="#dropdown-menu-1" class="mb-menu-link text-display-1 collapsed" data-bs-toggle="collapse" aria-expanded="false" aria-controls="dropdown-menu-1"><span class="text">정밀가공·방산</span></a>
+                                        <div id="dropdown-menu-1" class="collapse" data-bs-parent="#mobile-menu">
+                                            <ul class="sub-nav-menu">
+                                                <li class="at-mb-group">솔루션</li>
+                                                <li><a href="service.html" class="sub-nav-link text-white">Cogni-OS 3층 아키텍처 &amp; 하드웨어</a></li>
+                                                <li><a href="service.html#core-4-technologies" class="sub-nav-link text-white">Cogni-OS 4대 핵심 기술 도해</a></li>
+                                                <li><a href="service-single.html" class="sub-nav-link text-white">방산 부품 여권 (Part Passport v1)</a></li>
+                                                <li><a href="cogni-studio-demo.html" class="sub-nav-link text-white">Cogni-OS 가공 스튜디오 체험 (도면→G-code)</a></li>
+                                                <li><a href="self-improvement.html" class="sub-nav-link text-white">재귀적 자기개선 (스스로 고치는 가공)</a></li>
+                                                <li><a href="https://simsreality.app" target="_blank" rel="noopener noreferrer" class="sub-nav-link text-white">월드모델 (World Model ↗)</a></li>
+                                                <li class="at-mb-group">실증사례</li>
+                                                <li><a href="work.html" class="sub-nav-link text-white">공급계약 &amp; 5단계 진화 로드맵</a></li>
+                                                <li><a href="work-single.html" class="sub-nav-link text-white">아주산업 1호 계약 &amp; 도면 복원 실측</a></li>
+                                                <li class="at-mb-group">기술·규제 백서</li>
+                                                <li><a href="blog-standard.html" class="sub-nav-link text-white">기술 백서 &amp; 규제 브리핑</a></li>
+                                                <li><a href="blog-two-columns.html" class="sub-nav-link text-white">기술 아카이브 (2열)</a></li>
+                                                <li><a href="blog-three-columns.html" class="sub-nav-link text-white">기술 아카이브 (3열)</a></li>
+                                                <li><a href="blog-single.html" class="sub-nav-link text-white">DEQ 상수 메모리 &amp; 감사 봉인 상세</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li data-area="2">
+                                <div class="item">
+                                    <div class="has-sub-menu">
+                                        <a href="#dropdown-menu-2" class="mb-menu-link text-display-1 collapsed" data-bs-toggle="collapse" aria-expanded="false" aria-controls="dropdown-menu-2"><span class="text">바이오·신물질 연구</span></a>
+                                        <div id="dropdown-menu-2" class="collapse" data-bs-parent="#mobile-menu">
+                                            <ul class="sub-nav-menu">
+                                                <li><a href="bio-research.html#bio-alliance" class="sub-nav-link text-white">Nature Biotech 공동연구 &amp; 서신</a></li>
+                                                <li><a href="bio-research.html#bio-idp" class="sub-nav-link text-white">무질서 단백질(IDP) &amp; EquiPhase DEQ</a></li>
+                                                <li><a href="bio-research.html#bio-coscientist" class="sub-nav-link text-white">폐쇄망 ADAS · 간암/간섬유화 AI</a></li>
+                                                <li><a href="bio-research.html#bio-cell-sim" class="sub-nav-link text-white">가상 세포 시뮬레이션 &amp; 신물질</a></li>
+                                                <li><a href="bio-research.html#bio-confidence" class="sub-nav-link text-white">난제 해결의 자신감 &amp; 글로벌 비전</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li data-area="3">
+                                <div class="item">
+                                    <div class="has-sub-menu">
+                                        <a href="#dropdown-menu-3" class="mb-menu-link text-display-1 collapsed" data-bs-toggle="collapse" aria-expanded="false" aria-controls="dropdown-menu-3"><span class="text">금융투자</span></a>
+                                        <div id="dropdown-menu-3" class="collapse" data-bs-parent="#mobile-menu">
+                                            <ul class="sub-nav-menu">
+                                                <li><a href="finance.html#fin-try" class="sub-nav-link text-white">봉인 기록 직접 고쳐 보기</a></li>
+                                                <li><a href="finance.html#fin-flow" class="sub-nav-link text-white">금융 AI 감사 3단계</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <a href="contact.html" class="mb-menu-link text-display-1"><span class="text">도입문의</span></a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="canvas_foot">
+                        <div class="left">
+                            <a href="mailto:wwwhunycom@naver.com" class="text-caption text-neutral-200">wwwhunycom@naver.com</a>
+                            <p class="text-caption text-neutral-200">
+                                DAEJEON <span class="clock"></span>
+                            </p>
+                        </div>
+                        <div class="right">
+                            <a href="https://simsreality.app" target="_blank" rel="noopener noreferrer" class="tf-link-icon text-caption text-neutral-200">
+                                <i class="icon icon-arrow-top-right"></i>
+                                WORLD MODEL
+                            </a>
+                            <a href="service-single.html" class="tf-link-icon text-caption text-neutral-200">
+                                <i class="icon icon-arrow-top-right"></i>
+                                PART PASSPORT
+                            </a>
+                            <a href="contact.html" class="tf-link-icon text-caption text-neutral-200"><i class="icon icon-arrow-top-right"></i>FIELD DEMO</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /Mobile Menu -->
+
+    <!-- Javascript -->
+    <script src="assets/js/jquery.min.js"></script>
+    <script src="assets/js/bootstrap.min.js"></script>
+    <script src="assets/js/jquery.nice-select.min.js"></script>
+    <script src="assets/js/swiper-bundle.min.js"></script>
+    <script src="assets/js/slick.min.js"></script>
+    <script src="assets/js/countto.js"></script>
+    <script src="assets/js/carousel.js?v=20261107v170"></script>
+    <script src="assets/js/infinityslide.js"></script>
+    <script src="assets/js/ScrollSmooth.js?v=20261107v170"></script>
+    <script src="assets/js/gsap.min.js"></script>
+    <script src="assets/js/ScrollTrigger.min.js"></script>
+    <script src="assets/js/ScrollToPlugin.min.js"></script>
+    <script src="assets/js/gsapAnimation.js?v=20261107v170"></script>
+    <script src="assets/js/main.js?v=20261107v170"></script>
+    <script src="assets/js/atelier.js?v=20261230a"></script>
+    <script src="assets/js/axide-voice-ai.js?v=20261230a"></script>
+    <script type="module" src="assets/js/fin/page.js?v=20261230a"></script>
+</body>
+
+</html>

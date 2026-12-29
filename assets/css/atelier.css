@@ -501,3 +501,35 @@ html body #wrapper > #contact.flat-spacing:has(.contact-image) { padding: 0 !imp
 }
 /* 지도 칸이 캡처 비율(1528:838)보다 납작해지지 않게 */
 .at-map__view::before { content: ""; display: block; padding-top: 54.85%; }
+
+/* ---------- 3대 분야 메뉴: 정밀가공·방산 / 바이오·신물질 / 금융투자 ---------- */
+.nav-menu-main { counter-reset: area; }
+.at-area { counter-increment: area; }
+html:root .tf-header.header1 .at-area > .item-link::before { content: counter(area); display: inline-block; position: static; width: auto; height: auto; margin-right: 9px; background: none; color: var(--at-iris); font-weight: 600; font-variant-numeric: tabular-nums; transform: none; opacity: 1; }
+html:root .tf-header.header1 .at-sub2 { margin: 0; padding: 0; list-style: none; }
+.nav-ul-mb { counter-reset: area; }
+.nav-ul-mb li[data-area] { counter-increment: area; }
+.nav-ul-mb li[data-area] > .item .mb-menu-link .text::before { content: counter(area); margin-right: 0.4em; color: #a9b2ff; font-size: 0.72em; }
+.nav-ul-mb .at-mb-group { margin: 12px 0 2px; color: #a9b2ff; font-size: 14px; font-weight: 600; }
+.nav-ul-mb .at-mb-group:first-child { margin-top: 0; }
+.offcanvas-menu .canvas_center { justify-content: flex-start; }
+.offcanvas-menu .nav-ul-mb { margin: auto 0; }
+@media (min-width: 1280px) {
+  .tf-header.header1 .nav-menu-main > .at-area[data-area="1"] { margin-top: clamp(8px, 1.8vh, 18px); }
+  .tf-header.header1 .nav-menu-main > .at-area[data-area="3"] { margin-bottom: clamp(8px, 1.8vh, 18px); }
+  .tf-header.header1 .at-open > .sub-menu:has(.at-sub2) { max-height: 760px; }
+  .tf-header.header1 .sub-menu > .has-child { position: relative; }
+  .tf-header.header1 .sub-menu > .has-child::after { display: none !important; }
+  .tf-header.header1 .sub-menu > .has-child > .item-link { padding-left: 52px; font-size: 14.5px; line-height: 22px; font-weight: 500; color: var(--at-ink); }
+  .tf-header.header1 .sub-menu .at-nav-plus { left: 26px; top: 0; height: 32px; width: 24px; }
+  .tf-header.header1 .sub-menu .at-nav-plus::before, .tf-header.header1 .sub-menu .at-nav-plus::after { width: 9px; }
+  .tf-header.header1 .at-sub2 { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.35s var(--at-ease), visibility 0.35s; }
+  .tf-header.header1 .at-open > .at-sub2 { max-height: 320px; visibility: visible; }
+  .tf-header.header1 .at-sub2 .item-link { padding-left: 52px; }
+  html:root .tf-header.header1 .menu-item .sub-menu .sub-menu-item a:is(:hover, .active) { background: none !important; color: var(--at-iris) !important; transform: none; }
+  .tf-header.header1 .box-navigation { scrollbar-width: thin; scrollbar-color: rgba(20, 22, 50, 0.22) transparent; }
+}
+@media (max-width: 1279px) {
+  html:root .tf-header.header1 .menu-item .sub-menu .at-sub2 a { padding: 5px 14px 5px 26px; font-size: 13.5px; font-weight: 500; }
+  html:root .tf-header.header1 .menu-item .sub-menu .at-sub2 a::after { display: none; }
+}

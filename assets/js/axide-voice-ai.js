@@ -18,6 +18,8 @@
     "about.html": "회사소개 (AXIDE(법인 설립 준비 중))",
     "story.html": "창업 스토리 (한글 퍼즐에서 소버린 AI까지)",
     "bio-research.html": "바이오·신물질 연구 (Nature Biotech & 국가과학자 교신)",
+    "finance.html": "금융투자 (AI 판단 기록 봉인)",
+    "self-improvement.html": "재귀적 자기개선 (스스로 고치는 가공)",
     "service.html": "솔루션 (Cogni-OS 아키텍처 & 하드웨어)",
     "service-single.html": "방산 부품 여권 (Part Passport v1) 상세",
     "cogni-studio-demo.html": "Cogni-OS 가공 스튜디오 체험 (도면 → 3D → G-code)",
@@ -544,6 +546,12 @@
         action: { type: "navigate", target: "story.html" }
       };
     }
+    if (/금융\s*투자|(금융|투자).*(페이지|이동|보여|안내|메뉴)/.test(lower)) {
+      return {
+        reply: "금융투자 AI의 판단을 한 줄씩 봉인하고, 나중에 증명하는 방법을 담은 금융투자 페이지로 안내해 드리겠습니다.",
+        action: { type: "navigate", target: "finance.html" }
+      };
+    }
     if (/부품\s*여권|파트\s*패스포트|필드\s*볼트|하드웨어\s*상세|동글|솔루션\s*상세/.test(lower)) {
       return {
         clipKey: "nav_passport",
@@ -551,7 +559,7 @@
         action: { type: "navigate", target: "service-single.html" }
       };
     }
-    if (/솔루션|제품\s*소개|모듈|서비스\s*페이지/.test(lower)) {
+    if (/정밀\s*가공|(가공|방산)\s*(분야|페이지|메뉴)|솔루션|제품\s*소개|모듈|서비스\s*페이지/.test(lower)) {
       return {
         clipKey: "nav_service",
         reply: "Cogni-OS의 4대 핵심 계층과 Field Vault 하드웨어 사양이 수록된 솔루션 페이지로 안내해 드리겠습니다.",
@@ -2836,6 +2844,10 @@
     "가상 세포 시뮬레이션 & 신물질": "Virtual Cell Simulation & Novel Materials",
     "난제 해결의 자신감 & 글로벌 비전": "Breakthrough Confidence & Global Vision",
     "솔루션": "Solutions",
+    "정밀가공·방산": "Machining & Defense",
+    "금융투자": "Finance & Investment",
+    "봉인 기록 직접 고쳐 보기": "Try Tampering with a Sealed Log",
+    "금융 AI 감사 3단계": "Financial AI Audit in 3 Steps",
     "Cogni-OS 3층 아키텍처 & 하드웨어": "Cogni-OS 3-Layer Architecture & Hardware",
     "Cogni-OS 4대 핵심 기술 도해": "Cogni-OS 4 Core Technologies Infographics",
     "방산 부품 여권 (Part Passport v1)": "Defense Part Passport (Spec v1)",

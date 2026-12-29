@@ -6,10 +6,10 @@
 
   // 1) 사이드바: 하위 메뉴 펼치기 + 색면 버튼 두 장
   document.querySelectorAll(".tf-header.header1").forEach(function (header) {
-    var items = header.querySelectorAll(".nav-menu-main > .has-child");
+    var items = header.querySelectorAll(".nav-menu-main .has-child");
     items.forEach(function (li, i) {
       var link = li.querySelector(":scope > .item-link");
-      var sub = li.querySelector(":scope > .sub-menu");
+      var sub = li.querySelector(":scope > .sub-menu, :scope > .at-sub2");
       if (!link || !sub) return;
       sub.id = sub.id || "at-sub-" + i;
       var b = document.createElement("button");
@@ -17,10 +17,11 @@
       b.className = "at-nav-plus";
       b.setAttribute("aria-label", link.textContent.trim() + " 하위 메뉴");
       b.setAttribute("aria-controls", sub.id);
-      b.setAttribute("aria-expanded", "false");
+      b.setAttribute("aria-expanded", String(li.classList.contains("at-open")));
       b.addEventListener("click", function () {
         var open = !li.classList.contains("at-open");
         items.forEach(function (o) {
+          if (o.parentNode !== li.parentNode) return;
           o.classList.toggle("at-open", o === li && open);
           var p = o.querySelector(":scope > .at-nav-plus");
           if (p) p.setAttribute("aria-expanded", String(o === li && open));
