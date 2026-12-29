@@ -20,6 +20,7 @@
     "bio-research.html": "바이오·신물질 연구 (Nature Biotech & 국가과학자 교신)",
     "finance.html": "금융투자 (AI 판단 기록 봉인)",
     "self-improvement.html": "재귀적 자기개선 (스스로 고치는 가공)",
+    "machining.html": "정밀가공·방산 (도면에서 검증까지)",
     "service.html": "솔루션 (Cogni-OS 아키텍처 & 하드웨어)",
     "service-single.html": "방산 부품 여권 (Part Passport v1) 상세",
     "cogni-studio-demo.html": "Cogni-OS 가공 스튜디오 체험 (도면 → 3D → G-code)",
@@ -559,7 +560,13 @@
         action: { type: "navigate", target: "service-single.html" }
       };
     }
-    if (/정밀\s*가공|(가공|방산)\s*(분야|페이지|메뉴)|솔루션|제품\s*소개|모듈|서비스\s*페이지/.test(lower)) {
+    if (/정밀\s*가공|(가공|방산)\s*(분야|페이지|메뉴)|설계\s*오류|모의\s*가공/.test(lower)) {
+      return {
+        reply: "도면을 읽어 3D로 만들고, 공구 경로를 짜고, 가상으로 먼저 깎아 비교하는 정밀가공·방산 페이지로 안내해 드리겠습니다.",
+        action: { type: "navigate", target: "machining.html" }
+      };
+    }
+    if (/솔루션|제품\s*소개|모듈|서비스\s*페이지/.test(lower)) {
       return {
         clipKey: "nav_service",
         reply: "Cogni-OS의 4대 핵심 계층과 Field Vault 하드웨어 사양이 수록된 솔루션 페이지로 안내해 드리겠습니다.",
@@ -2845,6 +2852,8 @@
     "난제 해결의 자신감 & 글로벌 비전": "Breakthrough Confidence & Global Vision",
     "솔루션": "Solutions",
     "정밀가공·방산": "Machining & Defense",
+    "설계 오류 검사": "Design Error Check",
+    "3만 번 모의가공": "30,000 Trial Runs",
     "금융투자": "Finance & Investment",
     "봉인 기록 직접 고쳐 보기": "Try Tampering with a Sealed Log",
     "금융 AI 감사 3단계": "Financial AI Audit in 3 Steps",

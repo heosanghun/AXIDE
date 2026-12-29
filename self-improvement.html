@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="assets/css/slick.theme.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
-    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230a">
+    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230b">
     <link rel="stylesheet" type="text/css" href="assets/css/rsi.css?v=20261229e">
 
     <!-- Favicon and Touch Icons  -->
@@ -89,8 +89,10 @@
                             </ul>
                         </li>
                         <li class="menu-item has-child at-area" data-area="1">
-                            <a href="service.html" class="item-link link1 active">정밀가공·방산</a>
+                            <a href="machining.html" class="item-link link1 active">정밀가공·방산</a>
                             <ul class="sub-menu">
+                                <li class="sub-menu-item"><a href="machining.html#mill-check" class="item-link link1">설계 오류 검사</a></li>
+                                <li class="sub-menu-item"><a href="machining.html#mill-learn" class="item-link link1">3만 번 모의가공</a></li>
                                 <li class="sub-menu-item has-child at-open">
                                     <a href="service.html" class="item-link link1 active">솔루션</a>
                                     <ul class="at-sub2">
@@ -207,6 +209,11 @@
         </section>
 
         <section class="rsi axide-no-i18n rsi-text">
+            <h2 data-en="Design data is checked first">설계 데이터 오류부터 검증합니다</h2>
+            <p data-en="Improving a method on a wrong drawing only makes the wrong part faster. So dimensions that do not add up, thin walls, features too close together and corners no tool can reach are found before the first run.">도면이 틀리면 아무리 빨리 깎아도 못 쓰는 부품이 됩니다. 그래서 합이 맞지 않는 치수, 너무 얇은 벽, 너무 가까운 구멍과 홈, 공구가 닿지 않는 모서리를 첫 모의가공 전에 찾습니다.</p>
+            <div class="at-btns"><a class="tf-btn" href="machining.html#mill-check" data-en="Try the design check">설계 오류 검사 해 보기</a><a class="tf-btn-2" href="machining.html#mill-learn" data-en="See 30,000 trial runs">3만 번 모의가공 보기</a></div>
+        </section>
+        <section class="rsi axide-no-i18n rsi-text">
             <h2 data-en="Try it on a drawing in the studio">스튜디오에서 도면에 써 보세요</h2>
             <p data-en="All of this is virtual cutting. Chatter, tool wear and surface finish are not calculated, so check on the real machine. The calculation runs in your browser and nothing is sent.">모두 가상 절삭으로 계산한 값입니다. 떨림, 공구 마모, 표면 거칠기는 계산하지 않으므로 실제 기계에서 확인해야 합니다. 계산은 이 브라우저 안에서 하고 밖으로 보내지 않습니다.</p>
             <div class="at-btns"><a class="tf-btn" href="cogni-studio-demo.html?tab=learn" data-en="Open self-improvement in the studio">스튜디오 자기개선 열기</a><a class="tf-btn-2" href="contact.html" data-en="Book an on-site demo">현장 데모 신청</a></div>
@@ -267,7 +274,7 @@
                             <a href="story.html" class="fw-semibold link-underline link1">창업 스토리</a>
                         </li>
                         <li>
-                            <a href="service.html" class="fw-semibold link-underline link1">정밀가공·방산</a>
+                            <a href="machining.html" class="fw-semibold link-underline link1">정밀가공·방산</a>
                         </li>
                         <li>
                             <a href="bio-research.html" class="fw-semibold link-underline link1">바이오·신물질 연구</a>
@@ -346,6 +353,8 @@
                                         <a href="#dropdown-menu-1" class="mb-menu-link text-display-1 collapsed" data-bs-toggle="collapse" aria-expanded="false" aria-controls="dropdown-menu-1"><span class="text">정밀가공·방산</span></a>
                                         <div id="dropdown-menu-1" class="collapse" data-bs-parent="#mobile-menu">
                                             <ul class="sub-nav-menu">
+                                                <li><a href="machining.html#mill-check" class="sub-nav-link text-white">설계 오류 검사</a></li>
+                                                <li><a href="machining.html#mill-learn" class="sub-nav-link text-white">3만 번 모의가공</a></li>
                                                 <li class="at-mb-group">솔루션</li>
                                                 <li><a href="service.html" class="sub-nav-link text-white">Cogni-OS 3층 아키텍처 &amp; 하드웨어</a></li>
                                                 <li><a href="service.html#core-4-technologies" class="sub-nav-link text-white">Cogni-OS 4대 핵심 기술 도해</a></li>
@@ -442,8 +451,8 @@
     <script src="assets/js/ScrollToPlugin.min.js"></script>
     <script src="assets/js/gsapAnimation.js?v=20261107v170"></script>
     <script src="assets/js/main.js?v=20261107v170"></script>
-    <script src="assets/js/atelier.js?v=20261230a"></script>
-    <script src="assets/js/axide-voice-ai.js?v=20261230a"></script>
+    <script src="assets/js/atelier.js?v=20261230b"></script>
+    <script src="assets/js/axide-voice-ai.js?v=20261230b"></script>
     <script type="module" src="assets/js/rsi/page.js?v=20261229e"></script>
 </body>
 
