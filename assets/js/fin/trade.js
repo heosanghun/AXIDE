@@ -54,7 +54,8 @@ function tick(dt) {
 
 /* 화면에 보일 때만 움직인다 */
 let run = false, prev = 0, begun = false; const loop = (ms) => { if (!run) return; tick(Math.min(0.05, (ms - prev) / 1000)); prev = ms; requestAnimationFrame(loop); };
-const start = async () => { if (begun) return; begun = true; try { await document.fonts?.load("600 40px Pretendard Variable").catch(() => 0); const { createGates } = await import("./gates.js?v=20261230e"); scene = createGates(view, { onLost: () => { scene = null; panel.classList.remove("is-on"); } }); talk(); panel.classList.add("is-on"); } catch (e) { console.warn("Finance gates:", e); } setTimeout(() => count || launch(false), calm ? 0 : 500); };
+const dock = $(".fin-dock"), lift = () => scene?.setLift(getComputedStyle(dock).position === "absolute" ? (dock.offsetHeight / view.offsetHeight) * 0.46 : 0);
+const start = async () => { if (begun) return; begun = true; try { await document.fonts?.load("600 40px Pretendard Variable").catch(() => 0); const { createGates } = await import("./gates.js?v=20261230f"); scene = createGates(view, { onLost: () => { scene = null; panel.classList.remove("is-on"); } }); talk(); lift(); new ResizeObserver(lift).observe(dock); addEventListener("resize", lift); panel.classList.add("is-on"); } catch (e) { console.warn("Finance gates:", e); } setTimeout(() => count || launch(false), calm ? 0 : 500); };
 new IntersectionObserver((e) => e.at(-1).isIntersecting && start(), { rootMargin: "60% 0px" }).observe(panel);
 new IntersectionObserver((e) => { const v = e.at(-1).isIntersecting; if (v && !run) { run = true; prev = performance.now(); requestAnimationFrame(loop); } else run = v; }).observe(view);
 const talk = () => { tape.dataset.empty = t().empty; orders.forEach(label); scene?.setText({ gates: t().gates, tag: t().tag(t().won(limit)) }); paint(); };

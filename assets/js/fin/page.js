@@ -15,7 +15,7 @@ const key = () => (en() ? "en" : "ko");
 
 /* 직접 고쳐 보는 기록 */
 const log = document.querySelector(".fin-log"), state = document.querySelector(".fin-state");
-let seals = [], turn = 0;
+let seals = [], turn = 0, chain = null, links = null;
 const read = () => [...log.children].map((li, i) => [...ROWS[key()][i].slice(0, 2), li.querySelector("input").value]);
 async function check() {
   const id = ++turn, t = T[key()], rows = read(), now = await Promise.all(rows.map((r, i) => seal(i ? seals[i - 1] : START, r))); if (id !== turn) return;
@@ -24,18 +24,22 @@ async function check() {
     const off = bad.includes(i + 1), after = !off && bad.length > 0 && i + 1 > bad[0]; li.classList.toggle("is-bad", off); li.classList.toggle("is-after", after);
     li.querySelector("code").textContent = `${now[i].slice(0, 12)}…`; li.querySelector("code").title = now[i]; li.querySelector(".s").textContent = off ? t.diff : after ? t.after : t.good;
   });
+  links = rows.map((r, i) => ({ name: r[1], hash: now[i].slice(0, 8), state: bad.includes(i + 1) ? "bad" : bad.length && i + 1 > bad[0] ? "after" : "ok" })); chain?.set(links);
   state.classList.toggle("is-bad", bad.length > 0); state.textContent = bad.length ? t.bad(bad) : t.ok(rows.length);
 }
 async function fill() {
   const id = ++turn, k = key(), out = []; let p = START; for (const r of ROWS[k]) out.push((p = await seal(p, r))); if (id !== turn) return; seals = out;
   log.replaceChildren(...ROWS[k].map((r, i) => {
     const li = document.createElement("li"), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }, input = el("input");
-    input.type = "text"; input.value = r[2]; input.spellcheck = false; input.autocomplete = "off"; input.setAttribute("aria-label", T[k].line(i + 1)); input.addEventListener("input", check);
+    input.type = "text"; input.value = r[2]; input.spellcheck = false; input.autocomplete = "off"; input.setAttribute("aria-label", T[k].line(i + 1)); input.addEventListener("input", check); li.onpointerenter = () => chain?.hover(i); li.onpointerleave = () => chain?.hover(-1); input.addEventListener("focus", () => chain?.hover(i));
     li.append(el("span", "n", String(i + 1)), el("span", "t", r[0]), el("span", "k", r[1]), input, el("code"), el("span", "s")); return li;
   })); await check();
 }
 document.querySelector('[data-act="reset"]').onclick = fill;
 document.querySelector('[data-act="break"]').onclick = () => { const i = log.children[3]?.querySelector("input"); if (!i) return; i.value = ROWS[key()][3][2].replace(...SWAP[key()]); check(); };
+
+/* 봉인 사슬: 가까이 오면 불러온다 */
+const rig = document.querySelector(".fin-chain"), watch = new IntersectionObserver(async (e) => { if (!e.at(-1).isIntersecting) return; watch.disconnect(); try { await document.fonts?.load("600 90px Pretendard Variable").catch(() => 0); const { createChain } = await import("./chain.js?v=20261230f"); chain = createChain(rig, { onLost: () => rig.classList.remove("is-on") }); if (links) chain.set(links); rig.classList.add("is-on"); window.finChain = chain; } catch (err) { console.warn("Finance chain:", err); } }, { rootMargin: "70% 0px" }); watch.observe(rig);
 
 /* 첫 화면: 스크롤이 3D 장면의 모양과 카메라를 옮긴다 */
 const scroll = document.querySelector(".fin-scroll"), pin = scroll.querySelector(".rsi-pin"), slim = () => innerWidth < 768; let stage = null, step = -1;
@@ -50,19 +54,25 @@ async function engrave() {
   const copies = [...pin.querySelectorAll(".rsi-copy")], end = copies.length - 1;
   const move = () => { const r = scroll.getBoundingClientRect(), span = r.height - pin.offsetHeight, v = Math.max(0, Math.min(end, ((pin.offsetTop || -r.top) / span) * end)), i = Math.min(end - 1, Math.floor(v)), f = Math.max(0, Math.min(1, (v - i - 0.16) / 0.68)), n = Math.min(end, Math.round(i + f)); if (n !== step) { step = n; pin.dataset.step = n; copies.forEach((c, j) => c.classList.toggle("is-on", j === n)); pads(); } stage?.setStep(i + f, v); };
   addEventListener("scroll", move, { passive: true }); addEventListener("resize", () => { pads(); move(); }); move();
-  try { await document.fonts?.load("500 47px Pretendard Variable").catch(() => 0); const { createStage } = await import("./stage.js?v=20261230c"); stage = createStage(pin.querySelector(".rsi-view"), { onLost: () => pin.classList.remove("is-on") }); } catch (e) { console.warn("Finance stage:", e); }
+  try { await document.fonts?.load("500 47px Pretendard Variable").catch(() => 0); const { createStage } = await import("./stage.js?v=20261230f"); stage = createStage(pin.querySelector(".rsi-view"), { onLost: () => pin.classList.remove("is-on") }); } catch (e) { console.warn("Finance stage:", e); }
   if (!stage) return; pads(); move(); await engrave(); pin.classList.add("is-on"); window.fin = stage;
 })();
 
 /* 그림 세 장: 다음 장이 올라오면 앞 장은 뒤로 기울며 물러난다 */
 if (!calm) {
   const cards = [...document.querySelectorAll(".fin-deck figure")], shade = cards.map((c) => { const e = document.createElement("div"); e.className = "fin-shade"; c.append(e); return e; }); let due = 0;
-  const lay = () => { due = 0; const H = innerHeight, top = cards.map((c) => c.offsetTop), box = cards[0].parentElement.getBoundingClientRect(); if (box.bottom < -H || box.top > H * 1.5) return; cards.forEach((c, i) => { const h = c.offsetHeight, y = box.top + top[i], stick = parseFloat(getComputedStyle(c).top) || 0, come = Math.max(0, Math.min(1, (y - stick) / (H * 0.8))), n = i + 1 < cards.length ? Math.max(0, Math.min(1, 1 - (box.top + top[i + 1] - stick) / h)) : 0; c.style.transform = come > 0.002 ? `translateZ(${-come * 60}px) rotateX(${(-come * 20).toFixed(2)}deg)` : `translateY(${(-n * 22).toFixed(1)}px) translateZ(${(-n * 240).toFixed(1)}px) rotateX(${(n * 7).toFixed(2)}deg)`; c.querySelector("img").style.transform = `scale(${(1.04 + come * 0.16 + n * 0.05).toFixed(3)}) translateY(${(come * -3).toFixed(2)}%)`; shade[i].style.opacity = (n * 0.55).toFixed(3); }); };
+  const lay = () => { due = 0; const H = innerHeight, top = cards.map((c) => c.offsetTop), box = cards[0].parentElement.getBoundingClientRect(); if (box.bottom < -H || box.top > H * 1.5) return; cards.forEach((c, i) => { const h = c.offsetHeight, y = box.top + top[i], stick = parseFloat(getComputedStyle(c).top) || 0, come = Math.max(0, Math.min(1, (y - stick) / (H * 0.8))), n = i + 1 < cards.length ? Math.max(0, Math.min(1, 1 - (box.top + top[i + 1] - stick) / h)) : 0; c.style.transform = come > 0.002 ? `translateZ(${-come * 60}px) rotateX(${(-come * 20).toFixed(2)}deg)` : `translateY(${(-n * 22).toFixed(1)}px) translateZ(${(-n * 240).toFixed(1)}px) rotateX(${(n * 7).toFixed(2)}deg)`; c.style.setProperty("--in", (1 - come).toFixed(3)); c.style.setProperty("--run", Math.max(0, Math.min(1, 1.15 - come * 1.1 + n * 0.4)).toFixed(3)); c.querySelector("img").style.transform = `scale(${(1.04 + come * 0.16 + n * 0.05).toFixed(3)}) translateY(${(come * -3).toFixed(2)}%)`; shade[i].style.opacity = (n * 0.55).toFixed(3); }); };
   const ask = () => { due ||= requestAnimationFrame(lay); }; addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); lay();
 }
 
+/* 스크롤을 따라 글이 낱말마다 켜진다 */
+const lit = calm ? [] : [...document.querySelectorAll("[data-lit]")];
+function split(e) { if (calm) return; const out = document.createDocumentFragment(); for (const n of [...e.childNodes]) { if (n.nodeType !== 3) { out.append(n); continue; } for (const w of n.textContent.split(/(\s+)/)) { if (!w.trim()) { out.append(w); continue; } const s = document.createElement("span"); s.className = "fin-w"; s.textContent = w; out.append(s); } } e.replaceChildren(out); }
+let owed = 0; function glow() { owed = 0; const H = innerHeight; for (const e of lit) { const b = e.getBoundingClientRect(); if (b.top > H * 1.2 || b.bottom < -H * 0.5) continue; const w = e.querySelectorAll(".fin-w"), k = Math.max(0, Math.min(1, (H * 0.94 - b.top) / (H * 0.36 + b.height * 0.5))); w.forEach((s, i) => { s.style.opacity = (0.22 + 0.78 * Math.max(0, Math.min(1, k * (w.length + 5) - i) / 1)).toFixed(3); }); } }
+if (!calm) { const ask = () => { owed ||= requestAnimationFrame(glow); }; addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); }
+
 /* 한국어 / 영어 */
-const words = () => { const on = en(); document.querySelectorAll(".fin [data-en], .fin[data-en]").forEach((e) => { e.dataset.ko ??= e.innerHTML; const s = on ? e.dataset.en : e.dataset.ko; if (e.innerHTML !== s) e.innerHTML = s; }); };
+const words = () => { const on = en(); document.querySelectorAll(".fin [data-en], .fin[data-en]").forEach((e) => { e.dataset.ko ??= e.innerHTML; const s = on ? e.dataset.en : e.dataset.ko; if (e.dataset.now === s) return; e.dataset.now = s; if (e.innerHTML !== s) e.innerHTML = s; if (e.hasAttribute("data-lit")) split(e); }); glow(); };
 let was = "";
 const sync = () => { if (was === key()) return; was = key(); words(); fill(); engrave(); };
 new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["lang"] }); sync();
