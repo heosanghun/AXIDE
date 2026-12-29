@@ -37,26 +37,32 @@ async function fill() {
 document.querySelector('[data-act="reset"]').onclick = fill;
 document.querySelector('[data-act="break"]').onclick = () => { const i = log.children[3]?.querySelector("input"); if (!i) return; i.value = ROWS[key()][3][2].replace(...SWAP[key()]); check(); };
 
-/* 첫 화면: 기록이 한 장씩 봉인되어 뒤로 물러난다 */
-const view = document.querySelector(".fin-view"), KEEP = 7; let plates = [], n = 0, last = START, seen = true, timer = 0, busy = false;
-const slim = () => innerWidth < 768;
-const lay = () => plates.forEach((p, i) => {
-  const d = plates.length - 1 - i, s = slim(); p.classList.toggle("is-new", d === 0);
-  p.style.transform = s ? `translate3d(${10 - d * 10}px, ${84 - d * 138}px, ${-d * 130}px) rotateY(-16deg) rotateX(6deg)` : `translate3d(${150 - d * 78}px, ${128 - d * 168}px, ${-d * 170}px) rotateY(-24deg) rotateX(8deg)`;
-  p.style.opacity = d > KEEP - 2 ? 0 : 1 - d * 0.13;
-});
-async function add() {
-  if (busy) return; busy = true; const k = key(), r = ROWS[k][n % 6], h = await seal(last, [n, ...r]), p = document.createElement("div"); p.className = "fin-plate"; const t = T[k];
-  p.innerHTML = `<small>${n + 1} · ${r[0]} · ${r[1]}</small><p>${r[2]}</p><dl><div><dt>${t.prev}</dt><dd>${last.slice(0, 10)}</dd></div><div><dt>${t.now}</dt><dd>${h.slice(0, 10)}</dd></div></dl>`;
-  p.style.opacity = 0; p.style.transform = slim() ? "translate3d(40px, 190px, 120px) rotateY(-16deg) rotateX(6deg)" : "translate3d(330px, 300px, 160px) rotateY(-24deg) rotateX(8deg)";
-  view.append(p); plates.push(p); last = h; n++; if (plates.length > KEEP) plates.shift().remove(); p.offsetWidth; lay(); busy = false;
+/* 첫 화면: 스크롤이 3D 장면의 모양과 카메라를 옮긴다 */
+const scroll = document.querySelector(".fin-scroll"), pin = scroll.querySelector(".rsi-pin"), slim = () => innerWidth < 768; let stage = null, step = -1;
+const pads = () => stage?.setPad(slim() ? 0 : [0.12, 0.1, 0.14, 0.14, 0.17, 0.17][step], slim() ? 0.15 : [0.02, 0.05, 0.08, 0.07, 0.05, 0.05][step]);
+/** 판에 새길 글: 화면의 예시 기록을 실제 SHA-256으로 이어서 봉인한다 */
+async function engrave() {
+  if (!stage) return; const k = key(), t = T[k], out = [], line = (n) => { const r = [...ROWS[k][n % 6]], m = Math.floor(n / 6); if (m) r[0] = r[0].replace(/^09:(\d\d)/, (_, x) => `09:${String(+x + m * 4).padStart(2, "0")}`); return r; }, cut = (h) => h.slice(0, 12);
+  let p = START, before = START, was4 = ""; for (let n = 0; n < stage.REC; n++) { const r = line(n), h = await seal(p, r); if (n === stage.BAD) { before = p; was4 = h; } out.push({ small: `${n + 1} · ${r[0]} · ${r[1]}`, text: r[2], prev: cut(p), now: cut(h) }); p = h; }
+  const r = line(stage.BAD); r[2] = r[2].replace(...SWAP[k]); out.push({ small: `${stage.BAD + 1} · ${r[0]} · ${r[1]} · ${t.diff}`, text: r[2], prev: cut(before), now: `${cut(await seal(before, r))} ≠ ${was4.slice(0, 4)}`, bad: true }); if (k === key()) stage.setText(out);
 }
-async function start() { plates.forEach((p) => p.remove()); plates = []; n = 0; last = START; for (let i = 0; i < 6; i++) await add(); }
-const run = () => { clearInterval(timer); if (!calm && seen && !document.hidden) timer = setInterval(add, 2400); };
-new IntersectionObserver((e) => { seen = e.at(-1).isIntersecting; run(); }).observe(view); document.addEventListener("visibilitychange", run); addEventListener("resize", lay);
+(async () => {
+  const copies = [...pin.querySelectorAll(".rsi-copy")], end = copies.length - 1;
+  const move = () => { const r = scroll.getBoundingClientRect(), span = r.height - pin.offsetHeight, v = Math.max(0, Math.min(end, ((pin.offsetTop || -r.top) / span) * end)), i = Math.min(end - 1, Math.floor(v)), f = Math.max(0, Math.min(1, (v - i - 0.16) / 0.68)), n = Math.min(end, Math.round(i + f)); if (n !== step) { step = n; pin.dataset.step = n; copies.forEach((c, j) => c.classList.toggle("is-on", j === n)); pads(); } stage?.setStep(i + f, v); };
+  addEventListener("scroll", move, { passive: true }); addEventListener("resize", () => { pads(); move(); }); move();
+  try { await document.fonts?.load("500 47px Pretendard Variable").catch(() => 0); const { createStage } = await import("./stage.js?v=20261230c"); stage = createStage(pin.querySelector(".rsi-view"), { onLost: () => pin.classList.remove("is-on") }); } catch (e) { console.warn("Finance stage:", e); }
+  if (!stage) return; pads(); move(); await engrave(); pin.classList.add("is-on"); window.fin = stage;
+})();
+
+/* 그림 세 장: 다음 장이 올라오면 앞 장은 뒤로 기울며 물러난다 */
+if (!calm) {
+  const cards = [...document.querySelectorAll(".fin-deck figure")], shade = cards.map((c) => { const e = document.createElement("div"); e.className = "fin-shade"; c.append(e); return e; }); let due = 0;
+  const lay = () => { due = 0; const H = innerHeight, top = cards.map((c) => c.offsetTop), box = cards[0].parentElement.getBoundingClientRect(); if (box.bottom < -H || box.top > H * 1.5) return; cards.forEach((c, i) => { const h = c.offsetHeight, y = box.top + top[i], stick = parseFloat(getComputedStyle(c).top) || 0, come = Math.max(0, Math.min(1, (y - stick) / (H * 0.8))), n = i + 1 < cards.length ? Math.max(0, Math.min(1, 1 - (box.top + top[i + 1] - stick) / h)) : 0; c.style.transform = come > 0.002 ? `translateZ(${-come * 60}px) rotateX(${(-come * 20).toFixed(2)}deg)` : `translateY(${(-n * 22).toFixed(1)}px) translateZ(${(-n * 240).toFixed(1)}px) rotateX(${(n * 7).toFixed(2)}deg)`; c.querySelector("img").style.transform = `scale(${(1.04 + come * 0.16 + n * 0.05).toFixed(3)}) translateY(${(come * -3).toFixed(2)}%)`; shade[i].style.opacity = (n * 0.55).toFixed(3); }); };
+  const ask = () => { due ||= requestAnimationFrame(lay); }; addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); lay();
+}
 
 /* 한국어 / 영어 */
 const words = () => { const on = en(); document.querySelectorAll(".fin [data-en], .fin[data-en]").forEach((e) => { e.dataset.ko ??= e.innerHTML; const s = on ? e.dataset.en : e.dataset.ko; if (e.innerHTML !== s) e.innerHTML = s; }); };
 let was = "";
-const sync = () => { if (was === key()) return; was = key(); words(); fill(); start(); };
+const sync = () => { if (was === key()) return; was = key(); words(); fill(); engrave(); };
 new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["lang"] }); sync();

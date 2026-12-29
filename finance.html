@@ -27,7 +27,7 @@
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
     <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230b">
     <link rel="stylesheet" type="text/css" href="assets/css/rsi.css?v=20261229e">
-    <link rel="stylesheet" type="text/css" href="assets/css/fin.css?v=20261230a">
+    <link rel="stylesheet" type="text/css" href="assets/css/fin.css?v=20261230c">
 
     <!-- Favicon and Touch Icons  -->
     <link rel="shortcut icon" href="assets/images/logo/favicon.svg?v=20261105v99">
@@ -152,14 +152,36 @@
         </header>
         <!-- /Header -->
 
-        <section class="rsi axide-no-i18n fin fin-hero">
-            <div class="fin-view" aria-hidden="true"></div>
-            <div class="rsi-copy">
-                <h1 data-en="Every AI decision, <br>provable later">AI의 판단을, <br>나중에 증명할 수 있게</h1>
-                <p data-en="What an investment AI saw and what it decided is sealed one line at a time. If anyone changes the record, the exact line shows.">금융투자 AI가 무엇을 보고 어떤 결정을 했는지 한 줄씩 봉인합니다. 누가 기록을 고치면 어느 줄인지 바로 드러납니다.</p>
-                <div class="at-btns"><a class="tf-btn" href="#fin-try" data-en="Try changing a record">기록 직접 고쳐 보기</a><a class="tf-btn-2" href="contact.html" data-en="Contact us">도입 문의</a></div>
+        <section class="rsi axide-no-i18n fin fin-scroll rsi-scroll">
+            <div class="rsi-stage rsi-pin" data-step="0">
+                <div class="rsi-view" aria-hidden="true"></div>
+                <span class="fin-note" data-en="Illustration with sample records">예시 기록으로 만든 그림</span>
+                <div class="rsi-copy rsi-first is-on">
+                    <h1 data-en="Every AI decision, <br>provable later">AI의 판단을, <br>나중에 증명할 수 있게</h1>
+                    <p data-en="What an investment AI saw and what it decided is sealed one line at a time. If anyone changes the record, the exact line shows.">금융투자 AI가 무엇을 보고 어떤 결정을 했는지 한 줄씩 봉인합니다. 누가 기록을 고치면 어느 줄인지 바로 드러납니다.</p>
+                    <div class="at-btns"><a class="tf-btn" href="#fin-try" data-en="Try changing a record">기록 직접 고쳐 보기</a><a class="tf-btn-2" href="contact.html" data-en="Contact us">도입 문의</a></div>
+                </div>
+                <div class="rsi-copy">
+                    <h2 data-en="Keeps what the AI saw">AI가 본 것을 남깁니다</h2>
+                    <p data-en="Prices and conditions used in a decision are recorded as they were at that moment.">시세와 조건처럼 판단에 쓴 값을 그 순간 그대로 기록합니다.</p>
+                </div>
+                <div class="rsi-copy">
+                    <h2 data-en="Seals each line to the last">한 줄씩 이어서 봉인합니다</h2>
+                    <p data-en="Every line carries the seal of the line before it, so no line can be swapped quietly.">각 줄에 앞 줄의 봉인값이 들어갑니다. 그래서 한 줄만 몰래 바꿀 수 없습니다.</p>
+                </div>
+                <div class="rsi-copy">
+                    <h2 data-en="A changed line shows itself">고치면 그 줄이 드러납니다</h2>
+                    <p data-en="Change one limit from 5 million to 50 million won and its seal no longer matches. Every line after it needs checking.">한도 500만 원을 5,000만 원으로 바꾸자 봉인값이 어긋났습니다. 그 뒤의 줄도 모두 확인 대상이 됩니다.</p>
+                </div>
+                <div class="rsi-copy">
+                    <h2 data-en="Goes back to that moment">그 순간으로 되돌아갑니다</h2>
+                    <p data-en="When a customer or an auditor asks, the decision is replayed in the order it was sealed.">고객이나 감사 담당자가 물으면 봉인된 순서대로 판단 과정을 다시 보여 줍니다.</p>
+                </div>
+                <div class="rsi-copy">
+                    <h2 data-en="Stays inside the company">회사 밖으로 나가지 않습니다</h2>
+                    <p data-en="The AI and its records stay on a workstation inside the company's own network.">AI와 기록을 모두 사내망 안의 워크스테이션에 둡니다.</p>
+                </div>
             </div>
-            <span class="fin-note" data-en="Sample records">예시 기록</span>
         </section>
 
         <section class="rsi axide-no-i18n rsi-text fin" id="fin-try">
@@ -173,10 +195,10 @@
         <section class="rsi axide-no-i18n rsi-text fin" id="fin-flow">
             <h2 data-en="Stop, replay, submit">멈추고, 다시 보여 주고, 제출합니다</h2>
             <p data-en="An example of a payment AI acting outside what it was allowed to do.">결제 AI가 맡은 범위를 벗어났을 때를 예로 든 장면입니다.</p>
-            <div class="fin-steps">
-                <figure><img src="assets/images/story/finance-audit-step1-hold.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"><figcaption><h3 data-en="Stop">멈춥니다</h3><p data-en="A payment or order outside the agreed scope is put on hold, and the person's approval goes into the record.">맡긴 범위를 벗어난 결제나 주문은 보류하고, 사람의 승인까지 기록에 남깁니다.</p></figcaption></figure>
-                <figure><img src="assets/images/story/finance-audit-step2-timeline.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"><figcaption><h3 data-en="Replay">다시 보여 줍니다</h3><p data-en="When a customer objects, the decision is replayed in order from the sealed record.">고객이 이의를 제기하면 봉인된 기록으로 판단 과정을 순서대로 재현합니다.</p></figcaption></figure>
-                <figure><img src="assets/images/story/finance-audit-step3-report.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"><figcaption><h3 data-en="Submit">제출합니다</h3><p data-en="The same record becomes an audit report.">같은 기록을 감사 보고서로 만들어 제출합니다.</p></figcaption></figure>
+            <div class="fin-steps fin-deck">
+                <figure><div class="fin-pic"><img src="assets/images/story/finance-audit-step1-hold.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"></div><figcaption><h3 data-en="Stop">멈춥니다</h3><p data-en="A payment or order outside the agreed scope is put on hold, and the person's approval goes into the record.">맡긴 범위를 벗어난 결제나 주문은 보류하고, 사람의 승인까지 기록에 남깁니다.</p></figcaption></figure>
+                <figure><div class="fin-pic"><img src="assets/images/story/finance-audit-step2-timeline.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"></div><figcaption><h3 data-en="Replay">다시 보여 줍니다</h3><p data-en="When a customer objects, the decision is replayed in order from the sealed record.">고객이 이의를 제기하면 봉인된 기록으로 판단 과정을 순서대로 재현합니다.</p></figcaption></figure>
+                <figure><div class="fin-pic"><img src="assets/images/story/finance-audit-step3-report.jpg?v=20261102v50" width="1024" height="571" alt="" decoding="async" loading="lazy"></div><figcaption><h3 data-en="Submit">제출합니다</h3><p data-en="The same record becomes an audit report.">같은 기록을 감사 보고서로 만들어 제출합니다.</p></figcaption></figure>
             </div>
         </section>
 
@@ -429,7 +451,7 @@
     <script src="assets/js/main.js?v=20261107v170"></script>
     <script src="assets/js/atelier.js?v=20261230b"></script>
     <script src="assets/js/axide-voice-ai.js?v=20261230b"></script>
-    <script type="module" src="assets/js/fin/page.js?v=20261230a"></script>
+    <script type="module" src="assets/js/fin/page.js?v=20261230c"></script>
 </body>
 
 </html>
