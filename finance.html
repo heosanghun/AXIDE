@@ -25,9 +25,9 @@
     <link rel="stylesheet" href="assets/css/slick.theme.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
-    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230d">
+    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230e">
     <link rel="stylesheet" type="text/css" href="assets/css/rsi.css?v=20261229e">
-    <link rel="stylesheet" type="text/css" href="assets/css/fin.css?v=20261230c">
+    <link rel="stylesheet" type="text/css" href="assets/css/fin.css?v=20261230e">
 
     <!-- Favicon and Touch Icons  -->
     <link rel="shortcut icon" href="assets/images/logo/favicon.svg?v=20261105v99">
@@ -136,6 +136,7 @@
                         <li class="menu-item has-child at-area" data-area="3">
                             <a href="finance.html" class="item-link link1 active">금융투자·트레이딩</a>
                             <ul class="sub-menu">
+                                <li class="sub-menu-item"><a href="finance.html#fin-trade" class="item-link link1">자동매매 통제 직접 해 보기</a></li>
                                 <li class="sub-menu-item"><a href="finance.html#fin-try" class="item-link link1">봉인 기록 직접 고쳐 보기</a></li>
                                 <li class="sub-menu-item"><a href="finance.html#fin-flow" class="item-link link1">금융 AI 감사 3단계</a></li>
                             </ul>
@@ -184,6 +185,20 @@
             </div>
         </section>
 
+        <section class="rsi axide-no-i18n rsi-text fin" id="fin-trade">
+            <h2 data-en="We do not sell automated trading.&lt;br&gt; We make it trustworthy.">자동매매를 파는 것이 아니라,<br> 자동매매를 믿을 수 있게 만듭니다</h2>
+            <p data-en="Every order a trading program makes is checked against a limit and approved by a person before it goes out. Each step is sealed. Here the height of the stack is the size of the order.">자동매매 프로그램이 낸 주문은 한도를 확인하고 사람이 승인한 뒤에만 나갑니다. 단계마다 기록을 봉인합니다. 아래 그림에서는 쌓인 높이가 주문 금액입니다.</p>
+            <div class="fin-gate">
+                <div class="fin-gate-view" aria-hidden="true"><span class="fin-note" data-en="Simulated orders only">모의 주문으로 만든 예시</span></div>
+                <ol class="fin-gate-steps"><li><span>1</span><b></b></li><li><span>2</span><b></b></li><li><span>3</span><b></b></li><li><span>4</span><b></b></li><li><span>5</span><b></b></li></ol>
+                <div class="fin-gate-row"><div><p class="fin-gate-say" role="status"></p><p class="fin-gate-what"></p></div><div class="at-btns"><button type="button" class="tf-btn" data-go="yes" data-en="Approve" disabled>승인</button><button type="button" class="tf-btn-2" data-go="no" data-en="Reject" disabled>거절</button></div></div>
+                <div class="fin-gate-row"><label class="fin-gate-limit"><span><span data-en="Limit per order">주문 한 번의 한도</span><output></output></span><input type="range" min="100" max="800" step="50" value="500"></label><div class="at-btns"><button type="button" class="tf-btn" data-go="send" data-en="Send an order">주문 보내기</button><button type="button" class="tf-btn-2" data-go="over" data-en="Send one over the limit">한도 넘는 주문 보내기</button></div></div>
+            </div>
+            <h3 data-en="Sealed record">봉인된 기록</h3>
+            <ol class="fin-tape"></ol>
+            <p class="fin-foot" data-en="The newest line is on top. The code on the right shows the seal of the line before and the seal of this line, calculated in your browser with real SHA-256. No real order is placed and nothing is sent.">가장 새로운 줄이 맨 위입니다. 오른쪽 글자는 앞 줄의 봉인값과 이 줄의 봉인값이며, 이 브라우저에서 실제 SHA-256으로 계산합니다. 실제 주문은 나가지 않고 어디로도 보내지 않습니다.</p>
+        </section>
+
         <section class="rsi axide-no-i18n rsi-text fin" id="fin-try">
             <h2 data-en="Change one character">한 글자만 고쳐 보세요</h2>
             <p data-en="Each line is sealed together with the seal of the line before it. This is real SHA-256, calculated in your browser. Nothing is sent.">각 줄은 앞 줄의 봉인값과 함께 묶여 봉인됩니다. 이 브라우저에서 실제 SHA-256으로 계산하며, 어디로도 보내지 않습니다.</p>
@@ -210,7 +225,7 @@
                     <section><h3 data-en="Joint research under review">공동연구를 검토하는 단계입니다</h3><p data-en="We are reviewing joint research on audit records for internal financial AI. It is not yet in service at a financial company.">금융 내부망 AI의 감사 기록을 주제로 공동연구를 검토하고 있습니다. 금융사에서 운영 중인 서비스는 아직 없습니다.</p></section>
                 </div>
                 <div>
-                    <section><h3 data-en="Not investment advice">투자 권유가 아닙니다</h3><p data-en="This page introduces a technology. It does not recommend any product or promise a return.">이 페이지는 기술 소개입니다. 특정 상품을 추천하거나 수익을 약속하지 않습니다.</p></section>
+                    <section><h3 data-en="Not investment advice">투자 권유가 아닙니다</h3><p data-en="This page introduces a technology. It does not recommend any product or promise a return. It is not a trading program for individuals, and we do not send trading signals.">이 페이지는 기술 소개입니다. 특정 상품을 추천하거나 수익을 약속하지 않습니다. 개인에게 파는 자동매매 프로그램이 아니며, 매매 신호도 보내지 않습니다.</p></section>
                 </div>
             </div>
             <div class="at-btns"><a class="tf-btn" href="contact.html" data-en="Discuss joint research">공동연구 문의</a></div>
@@ -395,6 +410,7 @@
                                         <a href="#dropdown-menu-3" class="mb-menu-link text-display-1 collapsed" data-bs-toggle="collapse" aria-expanded="false" aria-controls="dropdown-menu-3"><span class="text">금융투자·트레이딩</span></a>
                                         <div id="dropdown-menu-3" class="collapse" data-bs-parent="#mobile-menu">
                                             <ul class="sub-nav-menu">
+                                                <li><a href="finance.html#fin-trade" class="sub-nav-link text-white">자동매매 통제 직접 해 보기</a></li>
                                                 <li><a href="finance.html#fin-try" class="sub-nav-link text-white">봉인 기록 직접 고쳐 보기</a></li>
                                                 <li><a href="finance.html#fin-flow" class="sub-nav-link text-white">금융 AI 감사 3단계</a></li>
                                             </ul>
@@ -449,9 +465,10 @@
     <script src="assets/js/ScrollToPlugin.min.js"></script>
     <script src="assets/js/gsapAnimation.js?v=20261107v170"></script>
     <script src="assets/js/main.js?v=20261107v170"></script>
-    <script src="assets/js/atelier.js?v=20261230d"></script>
-    <script src="assets/js/axide-voice-ai.js?v=20261230d"></script>
+    <script src="assets/js/atelier.js?v=20261230e"></script>
+    <script src="assets/js/axide-voice-ai.js?v=20261230e"></script>
     <script type="module" src="assets/js/fin/page.js?v=20261230c"></script>
+    <script type="module" src="assets/js/fin/trade.js?v=20261230e"></script>
 </body>
 
 </html>

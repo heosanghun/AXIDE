@@ -547,7 +547,7 @@
         action: { type: "navigate", target: "story.html" }
       };
     }
-    if (/금융\s*투자|트레이딩|(금융|투자).*(페이지|이동|보여|안내|메뉴)/.test(lower)) {
+    if (/금융\s*투자|트레이딩|자동\s*매매|(금융|투자).*(페이지|이동|보여|안내|메뉴)/.test(lower)) {
       return {
         reply: "금융투자 AI의 판단을 한 줄씩 봉인하고, 나중에 증명하는 방법을 담은 금융투자·트레이딩 페이지로 안내해 드리겠습니다.",
         action: { type: "navigate", target: "finance.html" }
@@ -2856,6 +2856,7 @@
     "3만 번 모의가공": "30,000 Trial Runs",
     "금융투자": "Finance & Investment",
     "금융투자·트레이딩": "Investment & Trading",
+    "자동매매 통제 직접 해 보기": "Try the Trading Controls",
     "봉인 기록 직접 고쳐 보기": "Try Tampering with a Sealed Log",
     "금융 AI 감사 3단계": "Financial AI Audit in 3 Steps",
     "Cogni-OS 3층 아키텍처 & 하드웨어": "Cogni-OS 3-Layer Architecture & Hardware",
