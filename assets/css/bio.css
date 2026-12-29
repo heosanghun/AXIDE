@@ -1,0 +1,77 @@
+/* 바이오·신물질 연구: 분자 장면과 챕터 */
+.bio-scroll { height: 640vh; }
+.bio-scroll .rsi-stage { background: #090a0f url("../images/bio/molecule.webp") 50% 50% / cover no-repeat; }
+.bio-scroll .rsi-stage::after { height: 58%; background: linear-gradient(transparent, rgba(6, 7, 12, 0.5) 55%, rgba(6, 7, 12, 0.86)); }
+.bio-scroll .rsi-pin:not([data-step="0"])::after { height: 46%; }
+.bio-scroll .rsi-copy { max-width: 820px; }
+#wrapper .bio-scroll h1 { font-size: clamp(36px, 5vw, 80px); line-height: 1.12; }
+#wrapper .bio-scroll h2 { font-size: clamp(30px, 3.5vw, 54px); line-height: 1.16; }
+#wrapper .bio-scroll .rsi-copy p { max-width: 600px; margin-top: 16px; font-size: 17px; line-height: 1.65; color: #d5d8e6; }
+.bio-scroll .rsi-ctrl > span { color: #b9bed2; font-size: 15px; }
+.bio-scroll .rsi-seg { background: rgba(140, 155, 255, 0.16); }
+.bio-scroll .rsi-seg button { min-width: 68px; font-size: 17px; }
+.bio-spot { position: absolute; z-index: 1; left: 0; top: 0; opacity: 0; visibility: hidden; padding: 5px 12px; border-radius: 8px; background: rgba(12, 14, 26, 0.74); color: #e6e9f8; font-size: 17px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.bio-spot.is-rare { color: #6ff0bd; } .bio-spot b { font-weight: 600; }
+.bio-note { position: absolute; z-index: 2; right: var(--at-pad); top: 24px; margin: 0; padding: 5px 12px; border-radius: 8px; background: rgba(12, 14, 26, 0.6); color: #c3c8dc; font-size: 13px; line-height: 1.5; letter-spacing: -0.02em; }
+.bio-tiles { position: absolute; inset: 0; z-index: 3; display: grid; pointer-events: none; overflow: hidden; }
+.bio-tiles i { margin: 0 -0.5px -0.5px 0; background: #090a0f; }
+.bio-tiles.is-open i { animation: bio-tile 0.55s ease both; }
+@keyframes bio-tile { to { opacity: 0; } }
+
+/* 챕터: 네온 장식을 걷고 검은 판과 큰 글자로 */
+#wrapper .story-chapter-bar { background: rgba(9, 10, 15, 0.94); }
+#wrapper .story-chapter-link { border: 0; background: none; color: #a9aec4; font-weight: 450; }
+#wrapper .story-chapter-link:hover { color: #fff; }
+#wrapper .story-chapter-link.active { background: #fff; color: var(--at-ink); box-shadow: none; }
+#wrapper .story-chapter-link.active span { color: var(--at-ink); }
+#wrapper .story-chapter-link .chapter-num { display: none; }
+#wrapper .bio-theme-stage { padding-top: 0; background: none; }
+#wrapper .bio-theme-stage > .container { max-width: none; width: auto; padding: 0; }
+#wrapper .bio-theme-stage .mb-80 { margin-bottom: var(--at-gap) !important; }
+#wrapper .bio-theme-stage :is(.story-shell-dark, .bio-hero-cinema-card, .bio-evidence-vault) { border: 0; border-radius: var(--at-r-panel); background: #090a0f; box-shadow: none; }
+#wrapper .bio-theme-stage :is(.story-shell-dark, .bio-evidence-vault) { padding: clamp(28px, 5vw, 88px) var(--at-pad); }
+#wrapper .bio-theme-stage .bio-hero-cinema-card { margin-bottom: var(--at-gap) !important; overflow: hidden; }
+#wrapper .bio-theme-stage :is(.axide-live-vfx, .axide-live-pill, .bio-visual-badges-top) { display: none; }
+#wrapper .bio-theme-stage .story-act-badge { padding: 0; border: 0; background: none !important; color: #8f9bff !important; box-shadow: none; }
+#wrapper .bio-theme-stage .story-act-badge span { font-size: 13px; letter-spacing: 0; font-weight: 500; }
+#wrapper .bio-theme-stage h3 { max-width: 1000px; font-size: clamp(30px, 3.5vw, 54px); line-height: 1.2 !important; font-weight: 300 !important; letter-spacing: -0.05em; word-break: keep-all; text-wrap: balance; }
+#wrapper .bio-theme-stage .bio-cinema-info h3 { font-size: clamp(26px, 2.3vw, 36px); }
+#wrapper .bio-theme-stage h3 span { color: inherit !important; }
+#wrapper .bio-theme-stage h3 .story-headline-sub { display: block; margin-top: 14px; color: #a9b2ff !important; font-size: 0.5em; line-height: 1.45; font-weight: 400; letter-spacing: -0.03em; }
+#wrapper .bio-theme-stage h4 { font-weight: 400 !important; font-size: clamp(21px, 1.9vw, 28px); line-height: 1.35; letter-spacing: -0.04em; word-break: keep-all; }
+#wrapper .bio-theme-stage p { word-break: keep-all; }
+#wrapper .bio-theme-stage .story-visual-card { border: 0; border-radius: 10px; background: #0f1119; box-shadow: none; overflow: hidden; }
+#wrapper .bio-theme-stage :is(.bio-cinema-visual, .visual-img-wrap) { position: relative; border-radius: 0; }
+/* 안쪽 카드: 색 테두리와 알약 대신 옅은 면 하나로 */
+#wrapper .bio-theme-stage :is(#bio-idp, #bio-coscientist, #bio-cell-sim, #bio-materials) { border: 0; border-radius: var(--at-r-panel); background: #090a0f; box-shadow: none; padding: clamp(28px, 5vw, 88px) var(--at-pad); }
+#wrapper .bio-theme-stage :is(.story-glass-panel, .bio-email-proof-card, .bio-paper-card, .bio-plot-card, .rounded-4:not(a)) { border: 0 !important; border-radius: 10px !important; background: #13151e !important; box-shadow: none !important; }
+#wrapper .bio-theme-stage :is(.story-tech-card, .adas-step-item, .email-agenda-box, .email-quote-highlight, .bio-inst-chip, .bio-Highlight-box, .bio-hud-metric, .p-3.rounded-3) { border: 0 !important; border-radius: 8px !important; background: #1b1e2a !important; box-shadow: none !important; }
+#wrapper .bio-theme-stage .story-shell-dark > :is(.row, .story-tech-card) .story-tech-card { background: #13151e !important; }
+#wrapper .bio-theme-stage :is(.badge, .rounded-pill:not(a):not(button), .tech-tag, .plot-tag, .email-tag, .hl-badge, .story-highlight-num, .bio-glass-pill) { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none; font-size: 13px !important; line-height: 1.5; font-weight: 600 !important; letter-spacing: 0 !important; white-space: normal; text-align: left; }
+#wrapper .bio-theme-stage .visual-caption-bar .badge { color: #a9b2ff !important; }
+#wrapper .bio-theme-stage .rounded-pill:not(a):not(button) { margin-right: 14px; }
+#wrapper .bio-theme-stage code { color: #a9b2ff; }
+#wrapper .bio-theme-stage .bio-evidence-vault .bio-evidence-vault, #wrapper .bio-theme-stage .story-shell-dark .bio-evidence-vault { padding: clamp(20px, 2.4vw, 36px); background: #0f1119 !important; }
+#wrapper .bio-theme-stage .bio-confidence-manifesto { border: 0; border-radius: var(--at-r-panel); background: #090a0f; box-shadow: none; padding: clamp(28px, 5vw, 88px) var(--at-pad); }
+#wrapper .bio-theme-stage .bio-confidence-manifesto h3 { font-size: clamp(26px, 2.7vw, 42px); }
+#wrapper .bio-theme-stage .bio-confidence-manifesto .tf-btn { background: var(--at-iris); color: #fff; }
+#wrapper .bio-theme-stage .plot-img-box { background: #fff; height: auto; aspect-ratio: 4 / 3; }
+#wrapper .bio-theme-stage .plot-img-box img { width: 100%; height: 100%; object-fit: contain; }
+#wrapper .bio-theme-stage .email-live-dot { display: none; }
+#wrapper .bio-theme-stage .story-table { border: 0; border-radius: 0; background: none; font-size: 15px; }
+#wrapper .bio-theme-stage .story-table :is(thead th, tbody td) { background: none; border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-weight: 450; }
+#wrapper .bio-theme-stage .story-highlight-num { font-size: 15px !important; }
+#wrapper .bio-theme-stage .bio-mini-btn { min-height: 40px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 500; }
+#wrapper .bio-theme-stage .bio-mini-btn:hover { background: #fff; color: var(--at-ink); }
+#wrapper .bio-theme-stage .visual-caption-bar { border: 0; background: #13151e; }
+#wrapper .bio-theme-stage .zoom-hint { border: 0; background: none; padding: 0; color: #a9b2ff; }
+#wrapper .bio-theme-stage .story-visual-card:hover, #wrapper .bio-theme-stage .story-tech-card:hover { transform: none; }
+#wrapper .bio-theme-stage :is(h5, h6) { font-weight: 550 !important; letter-spacing: -0.03em; }
+#wrapper .bio-theme-stage :is(.adas-step-item p, .bio-paper-card p, .story-tech-card p, .plot-card-body p, .agenda-list li) { font-size: 14.5px; line-height: 1.65; }
+#wrapper .bio-theme-stage .bio-cinema-visual img { transition: none; }
+@media (max-width: 767px) {
+  .bio-scroll .rsi-stage::after, .bio-scroll .rsi-pin:not([data-step="0"])::after { height: 62%; }
+  .bio-note { top: 76px; right: 14px; font-size: 12px; }
+  #wrapper .bio-scroll .rsi-copy p { font-size: 16px; }
+  .bio-scroll .rsi-seg { width: auto; }
+}
