@@ -18,7 +18,7 @@
     "about.html": "회사소개 (AXIDE(법인 설립 준비 중))",
     "story.html": "창업 스토리 (한글 퍼즐에서 소버린 AI까지)",
     "bio-research.html": "바이오·신물질 연구 (Nature Biotech & 국가과학자 교신)",
-    "finance.html": "금융투자 (AI 판단 기록 봉인)",
+    "finance.html": "금융투자·트레이딩 (AI 판단 기록 봉인)",
     "self-improvement.html": "재귀적 자기개선 (스스로 고치는 가공)",
     "machining.html": "정밀가공·방산 (도면에서 검증까지)",
     "service.html": "솔루션 (Cogni-OS 아키텍처 & 하드웨어)",
@@ -547,9 +547,9 @@
         action: { type: "navigate", target: "story.html" }
       };
     }
-    if (/금융\s*투자|(금융|투자).*(페이지|이동|보여|안내|메뉴)/.test(lower)) {
+    if (/금융\s*투자|트레이딩|(금융|투자).*(페이지|이동|보여|안내|메뉴)/.test(lower)) {
       return {
-        reply: "금융투자 AI의 판단을 한 줄씩 봉인하고, 나중에 증명하는 방법을 담은 금융투자 페이지로 안내해 드리겠습니다.",
+        reply: "금융투자 AI의 판단을 한 줄씩 봉인하고, 나중에 증명하는 방법을 담은 금융투자·트레이딩 페이지로 안내해 드리겠습니다.",
         action: { type: "navigate", target: "finance.html" }
       };
     }
@@ -2855,6 +2855,7 @@
     "설계 오류 검사": "Design Error Check",
     "3만 번 모의가공": "30,000 Trial Runs",
     "금융투자": "Finance & Investment",
+    "금융투자·트레이딩": "Investment & Trading",
     "봉인 기록 직접 고쳐 보기": "Try Tampering with a Sealed Log",
     "금융 AI 감사 3단계": "Financial AI Audit in 3 Steps",
     "Cogni-OS 3층 아키텍처 & 하드웨어": "Cogni-OS 3-Layer Architecture & Hardware",
