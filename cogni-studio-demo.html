@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#16181a">
 <link rel="icon" type="image/png" href="assets/images/logo/axide-emblem.png?v=20261105v99">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/css/studio.css?v=20261229b">
+<link rel="stylesheet" href="assets/css/studio.css?v=20261229d">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
 </head>
 <body data-tab="part">
@@ -42,6 +42,8 @@
     <button role="tab" data-tab="cut" aria-selected="false" data-t="tabCut">가공 시뮬레이션</button>
     <button role="tab" data-tab="code" aria-selected="false" data-t="tabCode">G코드</button>
     <button role="tab" data-tab="check" aria-selected="false" data-t="tabCheck">검증</button>
+    <button role="tab" data-tab="know" aria-selected="false" data-t="tabKnow">노하우</button>
+    <button role="tab" data-tab="learn" aria-selected="false" data-t="tabLearn">자기개선</button>
   </nav>
   <div class="ends">
     <p class="state" id="state" role="status"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wait"/></svg><span></span></p>
@@ -123,8 +125,40 @@
   </div>
 </section>
 
+<section class="page" id="knowPage">
+  <div class="panel sheet">
+    <div class="bar"><h2 data-t="knowTitle">현장 노하우</h2><input id="noteFind" type="search" data-p="noteFind" placeholder="기록 찾기"><button id="noteFile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg><span data-t="noteFile">파일로 받기</span></button></div>
+    <form id="noteForm"><textarea id="noteText" maxlength="500" rows="3" data-p="noteText" placeholder="예: S45C 자리파기는 이송을 조금 낮추면 떨림이 줄었다"></textarea><button class="go" data-t="noteAdd">기록하기</button></form>
+    <p class="note" data-t="noteNote">지금 보는 도면과 소재가 함께 적힙니다. 기록은 이 브라우저에만 저장되고 전송하지 않습니다. 치수나 G코드를 바꾸지도 않습니다.</p>
+    <ul id="notes"></ul>
+  </div>
+  <div class="panel side">
+    <h2><span data-t="found">자기개선이 찾은 것</span></h2><ul id="lessons" class="plain"></ul>
+    <h2><span data-t="rules">계산이 지키는 한계</span>, <span id="ruleMat"></span></h2><div class="rows" id="rules"></div>
+    <p class="note" data-t="rulesNote">초경 공구의 일반값입니다. 자기개선도 이 한계는 바꾸지 못합니다. 모서리처럼 기본 방법이 이미 단면 한계를 조금 넘는 곳은 기본 방법만큼만 허용합니다.</p>
+  </div>
+</section>
+
+<section class="page" id="learnPage">
+  <div class="panel sheet">
+    <div class="verdict" id="learnTop"></div>
+    <h2 data-t="curve">연습 도면 평균 가공 시간 (기본 = 100%)</h2>
+    <div id="curve"></div>
+    <p class="note key"><i class="k1"></i><span data-t="key1">채택한 방법</span><i class="k2"></i><span data-t="key2">시험했지만 버린 방법</span></p>
+    <div class="scroll" id="genBox"><table><thead><tr><th data-t="gen">세대</th><th data-t="gWhat">바꾼 것</th><th data-t="gFrom">값</th><th data-t="gTime">시간</th><th data-t="gRes">결과</th></tr></thead><tbody id="gens"></tbody></table></div>
+  </div>
+  <div class="panel side">
+    <h2><span data-t="learnTitle">스스로 배우기</span>, <span id="learnMat"></span></h2>
+    <p class="note" id="learnState" role="status"></p>
+    <button id="learnUse" class="go"></button><button id="learnGo" class="go"></button><button id="learnWipe" class="ghost"></button>
+    <h2 data-t="genes">가공 방법</h2><div class="rows" id="genes"></div>
+    <h2 data-t="fixed">바꾸지 않는 것</h2><p class="note" data-t="fixedText">회전수, 날당 이송, 부하 한계, 채점 방법, 도면 승인은 자기개선이 건드리지 못합니다.</p>
+    <h2 data-t="howLearn">채택 조건</h2><p class="note" data-t="howLearnText">연습 도면 3종이 더 빨라지고, 고르는 데 쓰지 않은 잠금 도면 4종까지 모두 치수가 맞아야 합니다. AI를 부르지 않고 이 브라우저 안에서 계산합니다. 떨림, 공구 마모, 표면 거칠기는 계산하지 않습니다.</p>
+  </div>
+</section>
+
 <dialog id="viewer"><button id="closeViewer" data-t="close">닫기</button><img id="paper" alt=""></dialog>
 <noscript><p style="padding:24px">이 화면은 자바스크립트가 필요합니다. <a href="index.html">홈으로 돌아가기</a></p></noscript>
-<script type="module" src="assets/js/studio/app.js?v=20261229b"></script>
+<script type="module" src="assets/js/studio/app.js?v=20261229d"></script>
 </body>
 </html>

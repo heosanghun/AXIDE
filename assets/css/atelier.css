@@ -357,7 +357,7 @@ html:root body #goTop .icon { color: var(--at-ink); }
 .at-map__copy .at-btns { margin-top: auto; flex-direction: column; }
 .at-map__view { position: relative; min-height: 420px; background: #c9ced6; overflow: hidden; }
 .at-map__view > a, .at-map__view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-.at-map__view img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--at-ease); }
+.at-map__view img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; transition: transform 1.4s var(--at-ease); }
 .at-map__view > a:hover img { transform: scale(1.035); }
 .at-map__go { position: absolute; right: 24px; top: 24px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #fff; border: 4px solid var(--at-mint); color: var(--at-ink); font-size: 22px; transition: background-color 0.3s ease; }
 .at-map__view > a:hover .at-map__go { background: var(--at-mint); }
@@ -367,7 +367,8 @@ html:root body #goTop .icon { color: var(--at-ink); }
 /* ---------- 좁은 화면 ---------- */
 @media (max-width: 991px) {
   #wrapper > .at-map { grid-template-columns: minmax(0, 1fr); }
-  .at-map__view { order: -1; min-height: 0; aspect-ratio: 4 / 3; }
+  .at-map__view { order: -1; min-height: 0; aspect-ratio: 1528 / 838; }
+  .at-map__view:has(iframe) { aspect-ratio: 4 / 3; }
   .at-map__copy .at-btns { margin-top: 0; }
   #wrapper .section-statistic .statistic-slider { margin-left: 0; }
 }
@@ -492,3 +493,11 @@ html:root body #goTop .icon { color: var(--at-ink); }
 .offcanvas-menu .mb-menu-link { font-size: clamp(26px, 7.4vw, 36px) !important; line-height: 1.35 !important; font-weight: 300 !important; letter-spacing: -0.04em; }
 .offcanvas-menu .canvas_foot :is(a, p) { color: rgb(255 255 255 / .72) !important; }
 html body #wrapper > #contact.flat-spacing:has(.contact-image) { padding: 0 !important; }
+
+/* 약도: 좁은 화면에서는 단추가 지도를 가리지 않게 작게 */
+@media (max-width: 767px) {
+  .at-map__go { display: none; }
+  #wrapper .at-map__live { left: 10px; bottom: 10px; min-height: 36px; padding: 0 12px; font-size: 13px; }
+}
+/* 지도 칸이 캡처 비율(1528:838)보다 납작해지지 않게 */
+.at-map__view::before { content: ""; display: block; padding-top: 54.85%; }
