@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+
+<!--[if IE 8]><html class="ie" xmlns="http://www.w3.org/1999/xhtml" xml:lang="ko-KR" lang="ko-KR"> <![endif]-->
+<!--[if (gte IE 9)|!(IE)]><!-->
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ko-KR" lang="ko-KR">
+<!--<![endif]-->
+
+<head>
+    <meta charset="utf-8">
+    <title>재귀적 자기개선 | AXIDE — 고친 방법에서 다시 시작하는 가공 AI</title>
+    <meta name="author" content="AXIDE(법인 설립 준비 중)">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="description"
+        content="Cogni-OS 가공 스튜디오의 재귀적 자기개선: 가공 방법을 조금씩 바꿔 가상으로 깎아 보고, 더 빠르면서 모든 도면의 치수가 맞는 것만 다음 세대의 출발점으로 삼습니다.">
+
+    <!-- font -->
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
+    <link rel="stylesheet" href="assets/icon/icomoon/style.css">
+    <!-- css -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="assets/css/animate.css">
+
+    <link rel="stylesheet" href="assets/css/slick.css">
+    <link rel="stylesheet" href="assets/css/slick.theme.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
+    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261229a">
+    <link rel="stylesheet" type="text/css" href="assets/css/rsi.css?v=20261229e">
+
+    <!-- Favicon and Touch Icons  -->
+    <link rel="shortcut icon" href="assets/images/logo/favicon.svg?v=20261105v99">
+    <link rel="apple-touch-icon-precomposed" href="assets/images/logo/favicon.svg?v=20261105v99">
+</head>
+
+<body class="counter-scroll">
+    <!-- Scroll Top -->
+    <button id="goTop">
+        <span class="border-progress"></span>
+        <span class="ic-wrap">
+            <span class="icon icon-long-arrow-alt-up-solid"></span>
+        </span>
+    </button>
+    <!-- /Scroll Top -->
+
+    <!-- #wrapper -->
+    <main id="wrapper">
+
+        <!-- Header -->
+        <header class="tf-header header1">
+            <div class="header-inner">
+                <a href="index.html" class="logo-site axide-luxury-brand">
+                    <span class="axide-emblem-jewel">
+                        <img src="assets/images/logo/axide-emblem.png?v=20261105v99" alt="AXIDE 3D Sovereign AI Emblem" decoding="async">
+                    </span>
+                    <span class="axide-brand-copy">
+                        <span class="axide-brand-row">
+                            <span class="axide-brand-word">AXIDE</span>
+                            <span class="axide-brand-dot"></span>
+                            <span class="axide-brand-ai">AI</span>
+                        </span>
+                        <span class="axide-brand-sub">SOVEREIGN AI · COGNI-OS</span>
+                    </span>
+                </a>
+                <div class="box-navigation">
+                    <ul class="nav-menu-main">
+                        <li class="menu-item has-child">
+                            <a href="index.html" class="item-link link1">홈</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item">
+                                    <a href="index.html" class="item-link link1">홈 01 — 방산 폐쇄망 AI 표준</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="index-v2.html" class="item-link link1">홈 02 — 소버린 AI 모션</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child">
+                            <a href="about.html" class="item-link link1">회사소개</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item">
+                                    <a href="about.html" class="item-link link1">회사소개 &amp; 리더십</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="ci-philosophy.html" class="item-link link1">CI 로고 철학 (X·Y·T 월드모델)</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child">
+                            <a href="story.html" class="item-link link1">창업 스토리</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item">
+                                    <a href="story.html#act-origin" class="item-link link1">Act 1. 한글 모듈 → 3D 12년 → Cogni-OS</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="story.html#act-hangul-archive" class="item-link link1">Act 1-B. 한글사랑 영상 &amp; 전시 아카이브</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="story.html#story-prologue" class="item-link link1">Act 2. 폐쇄망 작동 흐름 &amp; 방산 부품 여권</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="story.html#act-journey" class="item-link link1">Act 3. 50번째 전화 &amp; 현장의 증명</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="story.html#act-vision" class="item-link link1">Epilogue. 대전의 중심축 · 3막 비전</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child">
+                            <a href="bio-research.html" class="item-link link1">바이오·신물질 연구</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item">
+                                    <a href="bio-research.html#bio-alliance" class="item-link link1">Nature Biotech 공동연구 &amp; 서신</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="bio-research.html#bio-idp" class="item-link link1">무질서 단백질(IDP) &amp; EquiPhase DEQ</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="bio-research.html#bio-coscientist" class="item-link link1">폐쇄망 ADAS · 간암/간섬유화 AI</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="bio-research.html#bio-cell-sim" class="item-link link1">가상 세포 시뮬레이션 &amp; 신물질</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="bio-research.html#bio-confidence" class="item-link link1">난제 해결의 자신감 &amp; 글로벌 비전</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child">
+                            <a href="service.html" class="item-link link1">솔루션</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item">
+                                    <a href="service.html" class="item-link link1">Cogni-OS 3층 아키텍처 &amp; 하드웨어</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="service.html#core-4-technologies" class="item-link link1">Cogni-OS 4대 핵심 기술 도해</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="service-single.html" class="item-link link1">방산 부품 여권 (Part Passport v1)</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="cogni-studio-demo.html" class="item-link link1">Cogni-OS 가공 스튜디오 체험 (도면→G-code)</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="self-improvement.html" class="item-link link1 active">재귀적 자기개선 (스스로 고치는 가공)</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="https://simsreality.app" target="_blank" rel="noopener noreferrer" class="item-link link1">월드모델 (World Model ↗)</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child">
+                            <a href="work.html" class="item-link link1">실증사례</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item">
+                                    <a href="work.html" class="item-link link1">공급계약 &amp; 5단계 진화 로드맵</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="work-single.html" class="item-link link1">아주산업 1호 계약 &amp; 도면 복원 실측</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="menu-item has-child">
+                            <a href="blog-standard.html" class="item-link link1">기술·규제 백서</a>
+                            <ul class="sub-menu">
+                                <li class="sub-menu-item">
+                                    <a href="blog-standard.html" class="item-link link1">기술 백서 &amp; 규제 브리핑</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="blog-two-columns.html" class="item-link link1">기술 아카이브 (2열)</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="blog-three-columns.html" class="item-link link1">기술 아카이브 (3열)</a>
+                                </li>
+                                <li class="sub-menu-item">
+                                    <a href="blog-single.html" class="item-link link1">DEQ 상수 메모리 &amp; 감사 봉인 상세</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="menu-item">
+                            <a href="contact.html" class="item-link link1">도입문의</a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="#" class="tf-btn style-1 open-mb-menu mobile-menu d-lg-none d-flex">
+                    <i class="icon icon-grip-lines-solid"></i>
+                </a>
+            </div>
+        </header>
+        <!-- /Header -->
+
+        <div class="rsi axide-no-i18n rsi-scroll">
+            <div class="rsi-stage rsi-pin" data-step="0">
+                <div class="rsi-view"></div>
+                <div class="rsi-copy rsi-first is-on">
+                    <h1 data-en="It improves the method, <br>then starts again from there">방법을 고치고, <br>고친 방법에서 다시 시작합니다</h1>
+                    <p data-en="Recursive self-improvement in the Cogni-OS CAM Studio. The screen on the wall replays a real run, one generation at a time.">Cogni-OS 가공 스튜디오의 재귀적 자기개선입니다. 벽면 화면은 실제로 계산한 기록을 한 세대씩 보여 줍니다.</p>
+                </div>
+                <div class="rsi-copy"><h2 data-en="Propose">제안</h2><p data-en="The engine picks one of nine settings, such as cutting depth, stepover or travel height, and changes it a little.">개선 엔진이 깎는 깊이, 간격, 이동 높이 같은 조정값 9개 가운데 하나를 골라 조금 바꿉니다.</p></div>
+                <div class="rsi-copy"><h2 data-en="Test">시험</h2><p data-en="Three practice drawings are timed first. Only if they get faster are all seven drawings, including four locked ones, cut virtually and measured.">연습 도면 3종의 가공 시간을 먼저 잽니다. 더 빨라졌을 때만 잠금 도면 4종까지 모두 가상으로 깎아 치수를 잽니다.</p></div>
+                <div class="rsi-copy"><h2 data-en="Decide">판정</h2><p data-en="A change is kept only if it is faster and every size is correct. A change that goes over a safety limit is dropped, however fast it is.">더 빠르고 모든 치수가 맞아야 채택합니다. 아무리 빨라도 안전 한계를 넘으면 버립니다.</p></div>
+                <div class="rsi-copy"><h2 data-en="Feed back">되먹임</h2><p data-en="The kept method becomes the starting point of the next generation. Each kept change adds one ring around the engine.">채택한 방법이 다음 세대의 출발점이 됩니다. 하나를 채택할 때마다 엔진 둘레에 고리가 하나씩 늘어납니다.</p></div>
+                <div class="rsi-copy rsi-run"><h2 data-en="Run it yourself">직접 돌려 보기</h2>
+                    <div class="rsi-ctrl">
+                        <div class="rsi-seg" role="group" aria-label="소재 / Material"><button type="button" data-mat="s45c" aria-pressed="true" data-en="Steel">탄소강</button><button type="button" data-mat="al6061" aria-pressed="false" data-en="Aluminum">알루미늄</button><button type="button" data-mat="ti64" aria-pressed="false" data-en="Titanium">티타늄</button></div>
+                        <button type="button" class="rsi-live">이 브라우저에서 직접 계산</button><span role="status"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="rsi axide-no-i18n rsi-text">
+            <h2 data-en="What is recursive about it">무엇이 재귀적인가</h2>
+            <p data-en="It does not mean an AI model rewriting its own code. Only the cutting method changes, and people approve before it is used on a drawing.">AI 모델이 자기 코드를 고쳐 쓴다는 뜻은 아닙니다. 바뀌는 것은 가공 방법이고, 도면에 쓰기 전에는 사람이 승인합니다.</p>
+            <div class="rsi-defs">
+                <div>
+                    <section><h3 data-en="The starting point moves">출발점이 바뀝니다</h3><p data-en="Each generation starts from the best method so far, not from the default, so small gains add up.">세대마다 기본 방법이 아니라 지금까지 가장 나은 방법에서 시작합니다. 그래서 작은 개선이 쌓입니다.</p></section>
+                    <section><h3 data-en="The way it searches changes too">찾는 방식도 바뀝니다</h3><p data-en="When a change fails, the next attempt on that setting goes the other way with a smaller step. Once no smaller step is left, that setting counts as learned.">어떤 변경이 실패하면 그 값은 다음에 반대 방향으로, 더 작은 폭으로 바꿔 봅니다. 더 줄일 폭이 없으면 다 배운 값으로 봅니다.</p></section>
+                </div>
+                <div>
+                    <section><h3 data-en="What never changes">바뀌지 않는 것</h3><p data-en="Spindle speed, feed per tooth, load limits, how results are judged, the locked drawings and drawing approval. Self-improvement cannot touch these.">회전수, 날당 이송, 부하 한계, 채점 방법, 잠금 도면, 도면 승인. 자기개선은 이것들을 건드리지 못합니다.</p></section>
+                </div>
+            </div>
+        </section>
+
+        <section class="rsi axide-no-i18n rsi-text">
+            <h2 data-en="Results after 40 generations">40세대를 돌린 결과</h2>
+            <p data-en="Estimated machining time in minutes, default method then learned method. These are the same runs the screen above replays.">예상 가공 시간(분)을 기본 방법, 배운 방법 순서로 적었습니다. 위 화면이 재생하는 것과 같은 기록입니다.</p>
+            <div class="rsi-tables">
+                <table><caption data-en="Practice drawings by material">소재별 연습 도면</caption><thead><tr><th scope="col" data-en="Material">소재</th><th scope="col" data-en="L-bracket">L-브래킷</th><th scope="col" data-en="Flange">플랜지</th><th scope="col" data-en="Pocket">포켓</th><th scope="col" data-en="Average">평균</th></tr></thead><tbody>
+<tr><th scope="row" data-en="Carbon steel S45C">탄소강 S45C</th><td><s>21.9</s><b>21.3</b></td><td><s>12.8</s><b>9.3</b></td><td><s>9.8</s><b>8.8</b></td><td data-en="13% less">13% 단축</td></tr>
+<tr><th scope="row" data-en="Aluminum A6061">알루미늄 A6061</th><td><s>5.6</s><b>5.4</b></td><td><s>3.5</s><b>3.0</b></td><td><s>3.4</s><b>3.3</b></td><td data-en="8% less">8% 단축</td></tr>
+<tr><th scope="row" data-en="Titanium Ti-6Al-4V">티타늄 Ti-6Al-4V</th><td><s>86.8</s><b>81.7</b></td><td><s>43.5</s><b>33.7</b></td><td><s>31.7</s><b>28.8</b></td><td data-en="12% less">12% 단축</td></tr>
+                </tbody></table>
+                <table><caption data-en="Method learned for S45C">S45C에서 배운 방법</caption><thead><tr><th scope="col" data-en="Setting">조정값</th><th scope="col" data-en="Default">기본</th><th scope="col" data-en="Learned">배운 값</th></tr></thead><tbody>
+<tr><th scope="row" data-en="Side cutting depth">옆면 한 번에 깎는 깊이</th><td data-en="1×">1배</td><td data-en="<b>1.1×</b>"><b>1.1배</b></td></tr>
+<tr><th scope="row" data-en="Inside cutting depth">안쪽 한 번에 깎는 깊이</th><td data-en="1×">1배</td><td data-en="1×">1배</td></tr>
+<tr><th scope="row" data-en="Facing stepover">윗면 깎는 간격</th><td data-en="70%">70%</td><td data-en="<b>85%</b>"><b>85%</b></td></tr>
+<tr><th scope="row" data-en="Round profile stepover">둥근 바깥 깎는 간격</th><td data-en="70%">70%</td><td data-en="<b>40%</b>"><b>40%</b></td></tr>
+<tr><th scope="row" data-en="Inside stepover">안쪽 깎는 간격</th><td data-en="60%">60%</td><td data-en="60%">60%</td></tr>
+<tr><th scope="row" data-en="Helix step down">나선으로 내려가는 깊이</th><td data-en="12%">12%</td><td data-en="<b>20%</b>"><b>20%</b></td></tr>
+<tr><th scope="row" data-en="Drill peck depth">드릴 한 번 깊이</th><td data-en="50%">50%</td><td data-en="<b>100%</b>"><b>100%</b></td></tr>
+<tr><th scope="row" data-en="Travel height">공구를 들어 올리는 높이</th><td data-en="30 mm">30 mm</td><td data-en="<b>16 mm</b>"><b>16 mm</b></td></tr>
+<tr><th scope="row" data-en="Centre bore order">중심 구멍 순서</th><td data-en="last">마지막</td><td data-en="<b>after profile</b>"><b>윤곽 다음</b></td></tr>
+                </tbody></table>
+            </div>
+        </section>
+
+        <section class="rsi axide-no-i18n rsi-text">
+            <h2 data-en="Try it on a drawing in the studio">스튜디오에서 도면에 써 보세요</h2>
+            <p data-en="All of this is virtual cutting. Chatter, tool wear and surface finish are not calculated, so check on the real machine. The calculation runs in your browser and nothing is sent.">모두 가상 절삭으로 계산한 값입니다. 떨림, 공구 마모, 표면 거칠기는 계산하지 않으므로 실제 기계에서 확인해야 합니다. 계산은 이 브라우저 안에서 하고 밖으로 보내지 않습니다.</p>
+            <div class="at-btns"><a class="tf-btn" href="cogni-studio-demo.html?tab=learn" data-en="Open self-improvement in the studio">스튜디오 자기개선 열기</a><a class="tf-btn-2" href="contact.html" data-en="Book an on-site demo">현장 데모 신청</a></div>
+        </section>
+
+        <footer>
+            <div class="footer-image">
+                <img class="effectFade fadeUp" src="assets/images/logo/logo-footer.png" alt="AXIDE Watermark" decoding="async" loading="lazy">
+            </div>
+            <div class="container">
+                <div class="footer-content">
+                    <a href="index.html" class="footer-logo axide-footer-brand">
+                        <span class="axide-footer-emblem">
+                            <img src="assets/images/logo/axide-emblem.png?v=20261105v99" alt="AXIDE Sovereign AI 3D Emblem" decoding="async" loading="lazy">
+                        </span>
+                        <span class="axide-footer-word-row">
+                            <span class="axide-footer-word">AXIDE</span>
+                            <span class="axide-brand-dot"></span>
+                            <span class="axide-brand-ai">AI</span>
+                        </span>
+                        <span class="axide-footer-tag">SOVEREIGN DEFENSE AI · COGNI-OS</span>
+                    </a>
+                    <div class="title h6 fw-semibold">증명을 파는 회사 <br> AXIDE(법인 설립 준비 중)</div>
+                    <div class="text"><a href="contact.html#location">대전 방산혁신클러스터</a> · 대표 허상훈 · wwwhunycom@naver.com</div>
+                    <div class="tf-social-1 justify-content-center">
+                        <a href="service.html" class="text-body-1 fw-semibold">
+                            Cogni-OS 3층 구조
+                            <div class="social-item">
+                                <i class="icon icon-arrow-top-right"></i>
+                            </div>
+                        </a>
+                        <a href="service-single.html" class="text-body-1 fw-semibold">
+                            방산 부품 여권 v1
+                            <div class="social-item">
+                                <i class="icon icon-arrow-top-right"></i>
+                            </div>
+                        </a>
+                        <a href="https://simsreality.app" target="_blank" rel="noopener noreferrer" class="text-body-1 fw-semibold">
+                            월드모델 (World Model)
+                            <div class="social-item">
+                                <i class="icon icon-arrow-top-right"></i>
+                            </div>
+                        </a>
+                        <a href="blog-standard.html" class="text-body-1 fw-semibold">
+                            기술·규제 백서
+                            <div class="social-item">
+                                <i class="icon icon-arrow-top-right"></i>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <ul class="footer-links d-flex gap-24 align-items-center">
+                        <li>
+                            <a href="about.html" class="fw-semibold link-underline link1">회사소개</a>
+                        </li>
+                        <li>
+                            <a href="ci-philosophy.html" class="fw-semibold link-underline link1">CI 로고 철학</a>
+                        </li>
+                        <li>
+                            <a href="story.html" class="fw-semibold link-underline link1">창업 스토리</a>
+                        </li>
+                        <li>
+                            <a href="service.html" class="fw-semibold link-underline link1">솔루션</a>
+                        </li>
+                        <li>
+                            <a href="contact.html" class="fw-semibold link-underline link1">도입문의</a>
+                        </li>
+                    </ul>
+                    <p class="text-secondary coppy-rights text-center">© 2026 AXIDE(법인 설립 준비 중). All Rights Reserved. | 특허 제10-2973709호 · PCT/KR2026/011625</p>
+                    <a href="#" class="action-go-top d-flex gap-8 align-items-center justify-content-end link1">
+                        <span class="fw-semibold">맨 위로</span>
+                        <i class="icon icon-long-arrow-alt-up-solid fs-20"></i>
+                    </a>
+                </div>
+            </div>
+        </footer>
+        <!-- /footer -->
+    </main>
+    <!-- /wrapper -->
+
+    <!-- Mobile Menu -->
+    <div class="offcanvas-menu">
+        <div class="offcanvas-content">
+            <div class="container h-100">
+                <div class="offcanvas-content_wrapin">
+                    <div class="canvas_head">
+                        <a href="index.html" class="logo-site axide-luxury-brand">
+                            <span class="axide-emblem-jewel">
+                                <img src="assets/images/logo/axide-emblem.png?v=20261105v99" alt="AXIDE 3D Sovereign AI Emblem" decoding="async" loading="lazy">
+                            </span>
+                            <span class="axide-brand-copy">
+                                <span class="axide-brand-row">
+                                    <span class="axide-brand-word">AXIDE</span>
+                                    <span class="axide-brand-dot"></span>
+                                    <span class="axide-brand-ai">AI</span>
+                                </span>
+                                <span class="axide-brand-sub">SOVEREIGN AI · COGNI-OS</span>
+                            </span>
+                        </a>
+                        <div class="btn-mobile-menu close-mb-menu text-caption link">
+                            <i class="icon icon-close"></i>
+                            닫기
+                        </div>
+                    </div>
+                    <div class="canvas_center">
+                        <ul class="nav-ul-mb" id="mobile-menu">
+                            <li>
+                                <div class="item">
+                                    <a href="index.html" class="mb-menu-link text-display-1">
+                                        <span class="text">홈</span>
+                                    </a>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <a href="about.html" class="mb-menu-link text-display-1">
+                                        <span class="text">회사소개</span>
+                                    </a>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <a href="ci-philosophy.html" class="mb-menu-link text-display-1">
+                                        <span class="text">CI 로고 철학</span>
+                                    </a>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <a href="story.html" class="mb-menu-link text-display-1">
+                                        <span class="text">창업 스토리</span>
+                                    </a>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <a href="bio-research.html" class="mb-menu-link text-display-1">
+                                        <span class="text">바이오·신물질 연구</span>
+                                    </a>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <div class="has-sub-menu">
+                                        <a href="#dropdown-menu-2" class="mb-menu-link text-display-1 collapsed" data-bs-toggle="collapse"
+                                            aria-expanded="false" aria-controls="dropdown-menu-2">
+                                            <span class="text">솔루션</span>
+                                        </a>
+                                        <div id="dropdown-menu-2" class="collapse" data-bs-parent="#mobile-menu">
+                                            <ul class="sub-nav-menu">
+                                                <li><a href="service.html" class="sub-nav-link text-white">Cogni-OS 3층 아키텍처 &amp; 하드웨어</a></li>
+                                                <li><a href="service-single.html" class="sub-nav-link text-white">방산 부품 여권 (Part Passport v1)</a></li>
+                                                <li><a href="cogni-studio-demo.html" class="sub-nav-link text-white">Cogni-OS 가공 스튜디오 체험 (도면→G-code)</a></li>
+                                                <li><a href="self-improvement.html" class="sub-nav-link text-white">재귀적 자기개선 (스스로 고치는 가공)</a></li>
+                                                <li><a href="https://simsreality.app" target="_blank" rel="noopener noreferrer" class="sub-nav-link text-white">월드모델 (World Model ↗)</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="item">
+                                    <a href="contact.html" class="mb-menu-link text-display-1">
+                                        <span class="text">도입문의</span>
+                                    </a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="canvas_foot">
+                        <div class="left">
+                            <a href="mailto:wwwhunycom@naver.com" class="text-caption text-neutral-200">wwwhunycom@naver.com</a>
+                            <p class="text-caption text-neutral-200">
+                                DAEJEON <span class="clock"></span>
+                            </p>
+                        </div>
+                        <div class="right">
+                            <a href="https://simsreality.app" target="_blank" rel="noopener noreferrer" class="tf-link-icon text-caption text-neutral-200">
+                                <i class="icon icon-arrow-top-right"></i>
+                                WORLD MODEL
+                            </a>
+                            <a href="service-single.html" class="tf-link-icon text-caption text-neutral-200">
+                                <i class="icon icon-arrow-top-right"></i>
+                                PART PASSPORT
+                            </a>
+                            <a href="contact.html" class="tf-link-icon text-caption text-neutral-200"><i class="icon icon-arrow-top-right"></i>FIELD DEMO</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /Mobile Menu -->
+
+    <!-- Javascript -->
+    <script src="assets/js/jquery.min.js"></script>
+    <script src="assets/js/bootstrap.min.js"></script>
+    <script src="assets/js/jquery.nice-select.min.js"></script>
+    <script src="assets/js/swiper-bundle.min.js"></script>
+    <script src="assets/js/slick.min.js"></script>
+    <script src="assets/js/countto.js"></script>
+    <script src="assets/js/carousel.js?v=20261107v170"></script>
+    <script src="assets/js/infinityslide.js"></script>
+    <script src="assets/js/ScrollSmooth.js?v=20261107v170"></script>
+    <script src="assets/js/gsap.min.js"></script>
+    <script src="assets/js/ScrollTrigger.min.js"></script>
+    <script src="assets/js/ScrollToPlugin.min.js"></script>
+    <script src="assets/js/gsapAnimation.js?v=20261107v170"></script>
+    <script src="assets/js/main.js?v=20261107v170"></script>
+    <script src="assets/js/atelier.js?v=20261229a"></script>
+    <script src="assets/js/axide-voice-ai.js?v=20261229e"></script>
+    <script type="module" src="assets/js/rsi/page.js?v=20261229e"></script>
+</body>
+
+</html>

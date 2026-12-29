@@ -2798,6 +2798,8 @@
     "현장 데모 신청": "Book an On-Site Demo",
     "스튜디오 실행": "Run Studio",
     "가공 스튜디오 작업 지시": "CAM Studio instruction",
+    "재귀적 자기개선 (스스로 고치는 가공)": "Recursive Self-Improvement",
+    "재귀적 자기개선 | AXIDE — 고친 방법에서 다시 시작하는 가공 AI": "Recursive Self-Improvement | AXIDE",
     "예: 플랜지 중심 구멍을 36으로 바꾸고 G코드 보여 줘": "e.g. Set the flange center bore to 36 and show the G-code",
     "예: L-브래킷 도면 치수를 대조하고 알루미늄 A6061 3축 밀링 G-code 산출": "e.g. Check the L-bracket dimensions and output 3-axis milling G-code for A6061 aluminum",
     "도면을 넣으면 3D 검증부터 CNC G-code까지 산출됩니다. 공개 샘플 도면:": "Add a drawing to get 3D verification through CNC G-code. Public samples:",

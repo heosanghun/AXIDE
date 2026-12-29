@@ -1,0 +1,68 @@
+/* 재귀적 자기개선: 관제실 장면, 홈 구역, 설명 페이지 */
+.rsi-stage { position: relative; background: #0b0808 url("../images/rsi/room.webp") 50% 50% / cover no-repeat; color: #fff; overflow: hidden; border-radius: var(--at-r-panel); }
+.rsi-view { position: absolute; inset: 0; }
+.rsi-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.7s ease; }
+.rsi-stage.is-on canvas { opacity: 1; }
+.rsi-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 62%; pointer-events: none; background: linear-gradient(transparent, rgba(8, 6, 7, 0.62) 55%, rgba(8, 6, 7, 0.9)); transition: opacity 0.5s ease; }
+.rsi-copy { position: absolute; z-index: 2; left: var(--at-pad); right: var(--at-pad); bottom: var(--at-pad); max-width: 680px; }
+#wrapper .rsi-copy :is(h1, h2) { margin: 0; color: #fff; font-weight: 300; font-size: clamp(32px, 3.7vw, 58px); line-height: 1.18; letter-spacing: -0.05em; word-break: keep-all; text-wrap: balance; }
+.rsi-copy p { margin: 16px 0 0; max-width: 560px; color: #dcd6d3; font-size: 17px; line-height: 1.65; letter-spacing: -0.02em; word-break: keep-all; }
+.rsi-copy .at-btns { margin-top: 24px; }
+#wrapper .rsi-copy .tf-btn { background: var(--at-iris); color: #fff; }
+#wrapper .rsi-copy .tf-btn:hover { background: #5b48f0; }
+#wrapper .rsi-copy .tf-btn-2 { background: rgba(255, 255, 255, 0.14); color: #fff; }
+#wrapper .rsi-copy .tf-btn-2:hover { background: #fff; color: var(--at-ink); }
+
+/* 홈 */
+#wrapper > .rsi-home { height: clamp(560px, 82vh, 820px); }
+
+/* 페이지: 스크롤하면 카메라가 화면 속으로 들어간다 */
+.rsi-scroll { position: relative; height: 620vh; }
+.rsi-pin { position: sticky; top: var(--at-gap); height: calc(100vh - var(--at-gap) * 2); height: calc(100dvh - var(--at-gap) * 2); }
+.rsi-pin .rsi-copy { opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.4s ease, transform 0.6s var(--at-ease), visibility 0.4s; }
+.rsi-pin .rsi-copy.is-on { opacity: 1; visibility: visible; transform: none; }
+#wrapper .rsi-pin h2 { font-size: clamp(24px, 2.3vw, 34px); }
+.rsi-pin .rsi-copy:not(.rsi-first) p { margin-top: 8px; font-size: 16px; max-width: 640px; }
+.rsi-pin:not([data-step="0"])::after { height: 34%; }
+.rsi-run { max-width: none; }
+.rsi-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.rsi-seg { display: flex; padding: 4px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); }
+.rsi-seg button, .rsi-live { display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; }
+.rsi-seg button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 9px; background: none; color: #dcd6d3; font-size: 15px; font-weight: 500; }
+.rsi-seg button[aria-pressed="true"] { background: #fff; color: var(--at-ink); }
+.rsi-live { min-height: 52px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--at-iris); color: #fff; font-size: 15.5px; font-weight: 600; }
+.rsi-live:hover { background: #5b48f0; }
+.rsi-ctrl [role="status"] { color: #dcd6d3; font-size: 15px; }
+.rsi-stage :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+#wrapper > .rsi-text { margin-top: var(--at-gap); padding: clamp(56px, 7vw, 112px) var(--at-pad); background: var(--at-panel); border-radius: var(--at-r-panel); color: var(--at-ink); }
+.rsi-text h2 { margin: 0 0 20px; max-width: 900px; font-weight: 300; font-size: clamp(30px, 3.2vw, 50px); line-height: 1.22; letter-spacing: -0.05em; color: var(--at-ink); word-break: keep-all; text-wrap: balance; }
+.rsi-text h3 { margin: 0 0 10px; font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.03em; color: var(--at-ink); }
+.rsi-text p { margin: 0; max-width: 680px; font-size: 17px; line-height: 1.7; letter-spacing: -0.02em; color: var(--at-ink-2); word-break: keep-all; }
+.rsi-defs { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); margin-top: clamp(32px, 4vw, 56px); }
+.rsi-defs > div + div { padding-left: clamp(24px, 3vw, 48px); border-left: 1px solid var(--at-line); }
+.rsi-defs section + section { margin-top: 30px; }
+.rsi-tables { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 88px); margin-top: clamp(32px, 4vw, 56px); align-items: start; }
+.rsi-text table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.rsi-text caption { caption-side: top; padding: 0 0 12px; color: var(--at-ink); font-size: 18px; font-weight: 600; letter-spacing: -0.03em; text-align: left; }
+.rsi-text :is(th, td) { padding: 13px 0; border-bottom: 1px solid var(--at-line); text-align: right; font-weight: 400; color: var(--at-ink); white-space: nowrap; }
+.rsi-text :is(th, td):first-child { text-align: left; }
+.rsi-text thead th { color: var(--at-ink-2); font-size: 14.5px; }
+.rsi-text td s { margin-right: 8px; color: #7b8296; text-decoration: none; }
+.rsi-text td b { font-weight: 650; color: #0a7a58; }
+.rsi-text .at-btns { margin-top: 32px; }
+@media (max-width: 1279px) { .rsi-pin { top: 0; height: 100vh; height: 100dvh; } }
+@media (max-width: 900px) { .rsi-defs, .rsi-tables { grid-template-columns: minmax(0, 1fr); } .rsi-defs > div + div { padding: 28px 0 0; border-left: 0; border-top: 1px solid var(--at-line); } }
+@media (max-width: 767px) {
+  #wrapper > .rsi-home { height: min(88vh, 720px); }
+  .rsi-copy { bottom: 28px; }
+  .rsi-pin .rsi-copy:not(.rsi-first) { bottom: 88px; }
+  .rsi-copy p { font-size: 16px; }
+  .rsi-pin .rsi-copy:not(.rsi-first) p { font-size: 15.5px; }
+  .rsi-seg { width: 100%; } .rsi-seg button { flex: 1; padding: 0 6px; }
+  .rsi-live { width: 100%; }
+  .rsi-pin:not([data-step="0"])::after { height: 46%; }
+  .rsi-text :is(th, td) { font-size: 14.5px; }
+  .rsi-text td s { display: block; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .rsi-stage canvas, .rsi-pin .rsi-copy { transition: none; } }
