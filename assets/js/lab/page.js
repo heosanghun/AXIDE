@@ -119,8 +119,40 @@ function runner(form, job) {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing && t.dataset.enter != null) { e.preventDefault(); if (!ctl) form.requestSubmit(); }
   }));
 }
+// 답에 섞인 마크다운 가운데 자주 나오는 것만 그린다. HTML 은 해석하지 않고 글자로 넣는다
+function inline(el, s) {
+  for (const p of s.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/)) {
+    if (/^\*\*.+\*\*$/.test(p)) el.append(make("strong", "", p.slice(2, -2)));
+    else if (/^`.+`$/.test(p)) el.append(make("code", "", p.slice(1, -1)));
+    else if (p) el.append(p);
+  }
+  return el;
+}
+function blocks(text) {
+  const out = [], lines = text.split("\n"); let list = null, para = null;
+  const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i], item = l.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)/), head = l.match(/^\s*#{1,6}\s+(.*)/);
+    if (!l.trim()) { para = null; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { list = para = null; out.push(make("hr")); continue; }
+    if (head) { list = para = null; out.push(inline(make("h3"), head[1].replace(/\s*#+$/, ""))); continue; }
+    if (item) {
+      const tag = item[1] ? "UL" : "OL"; para = null;
+      if (list?.tagName !== tag) { list = make(tag); if (tag === "OL") list.start = +item[2]; out.push(list); }
+      list.append(inline(make("li"), item[3])); continue;
+    }
+    if (/^\s*\|/.test(l) && /^\s*\|?[\s:|-]*-[\s:|-]*$/.test(lines[i + 1] || "")) {
+      const t = make("table"), row = (r, tag) => { const tr = make("tr"); cells(r).forEach((c) => tr.append(inline(make(tag), c))); t.append(tr); };
+      row(l, "th"); i++; while (/^\s*\|/.test(lines[i + 1] || "")) row(lines[++i], "td");
+      const box = make("div", "lab-table"); box.append(t); out.push(box); list = para = null; continue;
+    }
+    list = null;
+    if (para) { para.append("\n"); inline(para, l); } else { para = inline(make("p"), l); out.push(para); }
+  }
+  return out;
+}
 function rich(el, s) {
-  el.replaceChildren(...s.split("```").map((p, i) => (i % 2 ? make("pre", "", p.replace(/^[\w+-]*\n/, "").trimEnd()) : make("span", "", i ? p.replace(/^\n/, "") : p))));
+  el.replaceChildren(...s.split("```").flatMap((p, i) => (i % 2 ? [make("pre", "", p.replace(/^[\w+-]*\n/, "").trimEnd())] : blocks(p))));
 }
 const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "";
 
@@ -190,7 +222,8 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
   btn.addEventListener("click", async () => {
     btn.disabled = true;
     const rows = opts.map((o) => { const li = make("li"); li.append(make("b", "", o.value.split("/")[1]), make("span", "", "기다리는 중")); return li; });
-    const list = make("ul"); list.append(...rows); out.replaceChildren(list);
+    const list = make("ul"); list.append(...rows);
+    const box = make("details"), sum = make("summary", "", "모델을 점검하고 있습니다. 최대 2~3분 걸립니다."); box.open = true; box.append(sum, list); out.replaceChildren(box);
     let next = 0; const good = [];
     const work = async () => {
       while (next < opts.length) {
@@ -204,7 +237,8 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
     await Promise.all([work(), work(), work()]);
     btn.disabled = false;
     if (good.length && !good.includes(model.selectedIndex)) { model.selectedIndex = Math.min(...good); model.dispatchEvent(new Event("change")); }
-    out.prepend(make("p", "", good.length ? `${opts.length}개 가운데 ${good.length}개가 지금 됩니다. 되는 모델로 골라 두었습니다.` : "지금은 되는 모델이 없습니다. 아래 이유를 확인해 주세요."));
+    box.open = !good.length; // 끝나면 접어서 대화창을 가리지 않게 한다
+    sum.textContent = (good.length ? `${opts.length}개 가운데 ${good.length}개가 지금 됩니다. 눌러서 결과를 볼 수 있습니다.` : "지금은 되는 모델이 없습니다. 아래 이유를 확인해 주세요.");
   });
 }
 
