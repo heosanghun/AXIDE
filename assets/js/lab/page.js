@@ -42,12 +42,18 @@ $(".lab-login").addEventListener("submit", async (ev) => {
   const btn = $(".lab-login button"), note = $(".lab-login [role=status]");
   btn.disabled = true; note.textContent = "확인하고 있습니다.";
   try { await send({ action: "login", password: $("#lab-pw").value }); show("open"); $("#lab-chat-in").focus(); }
-  catch (e) { note.textContent = say(e); $("#lab-pw").select(); }
+  catch (e) {
+    note.textContent = say(e) + (e?.code === "wrong_password" ? ` 지금 ${[...$("#lab-pw").value.trim()].length}글자를 넣었습니다. 한글/영문과 대문자(Caps Lock)를 확인해 주세요.` : "");
+    $("#lab-pw").select();
+  }
   btn.disabled = false;
 });
 $(".lab-out").addEventListener("click", async () => { try { await send({ action: "logout" }); location.reload(); } catch (e) { alert(say(e)); } });
 
 /* ---------- 기능 고르기 ---------- */
+const peek = $("#lab-peek");
+peek.addEventListener("change", () => { $("#lab-pw").type = peek.checked ? "text" : "password"; });
+
 const tabs = [...root.querySelectorAll('.lab-tabs [role="tab"]')];
 function pick(tab, focus) {
   tabs.forEach((t) => {

@@ -39,7 +39,10 @@ const json = (data, status = 200, extra = {}) =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...extra },
   });
 const fail = (code, status) => json({ error: code }, status);
-const ready = (env) => Boolean(env.NVIDIA_API_KEY && env.LAB_PASSWORD && env.LAB_PASSWORD.length >= 12);
+// 붙여 넣을 때 섞이는 앞뒤 빈칸과 보이지 않는 문자는 빼고, 한글은 한 가지 표기로 맞춘다
+const clean = (v) => (typeof v === "string" ? v : "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
+const secrets = (env) => ({ NVIDIA_API_KEY: clean(env.NVIDIA_API_KEY), LAB_PASSWORD: clean(env.LAB_PASSWORD) });
+const ready = (env) => Boolean(env.NVIDIA_API_KEY && env.LAB_PASSWORD.length >= 12);
 
 const hmacKey = (secret, usage) => crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -69,7 +72,7 @@ async function login(request, env, body) {
   const hit = store && (await store.match(slot));
   const tries = hit ? Number(await hit.text()) || 0 : 0;
   if (tries >= TRIES) return fail("too_many_tries", 429);
-  const given = typeof body.password === "string" ? body.password.slice(0, 200) : "";
+  const given = clean(body.password).slice(0, 200);
   if (!(await samePassword(given, env))) {
     if (store) await store.put(slot, new Response(String(tries + 1), { headers: { "Cache-Control": "max-age=600" } }));
     await new Promise((r) => setTimeout(r, 600));
@@ -149,12 +152,14 @@ async function call(url, payload, env, signal) {
   });
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env: raw }) {
+  const env = secrets(raw);
   const ok = ready(env);
   return json({ ready: ok, open: ok && (await hasSession(request, env)) });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env: vars }) {
+  const env = secrets(vars);
   try {
     if (request.headers.get("Origin") !== new URL(request.url).origin) return fail("bad_origin", 403);
     if (!ready(env)) return fail("not_ready", 503);

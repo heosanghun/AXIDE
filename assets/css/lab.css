@@ -11,10 +11,12 @@
 .lab-gate h2 { margin: 0 0 8px; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
 .lab-gate label { display: block; margin: 0 0 8px; font-weight: 600; }
 .lab-line { display: flex; gap: 10px; }
+.lab-gate .lab-peek { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 6px 0 0; font-size: 15px; font-weight: 500; }
+#wrapper .lab-peek input { appearance: auto; width: 18px; height: 18px; margin: 0; accent-color: var(--at-iris); }
 .lab [role="status"] { min-height: 26px; margin: 10px 0 0; color: var(--at-ink-2); font-size: 15px; }
 
 /* 입력 요소 */
-#wrapper .lab :is(input[type="password"], textarea, select) { width: 100%; height: auto; margin: 0; padding: 13px 16px; border: 1px solid #8b91a3; border-radius: 12px; background: #fff; color: var(--at-ink); font: inherit; font-size: 16px; line-height: 1.55; letter-spacing: -0.01em; }
+#wrapper .lab :is(input[name="password"], textarea, select) { width: 100%; height: auto; margin: 0; padding: 13px 16px; border: 1px solid #8b91a3; border-radius: 12px; background: #fff; color: var(--at-ink); font: inherit; font-size: 16px; line-height: 1.55; letter-spacing: -0.01em; }
 #wrapper .lab .lab-row select { width: auto; max-width: 100%; height: 52px; min-height: 0; padding-block: 0; line-height: 50px; text-overflow: ellipsis; padding-right: 40px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%230b1030' stroke-width='1.8'%3E%3Cpath d='m3 5 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
 #wrapper .lab textarea { min-height: 120px; resize: vertical; }
 .lab button { font-family: inherit; }
