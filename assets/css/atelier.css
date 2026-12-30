@@ -288,11 +288,14 @@ html:root body #goTop .icon { color: var(--at-ink); }
 #wrapper > footer .axide-footer-tag { display: none; }
 #wrapper > footer .footer-content > .title { color: #fff; font-weight: 300 !important; font-size: clamp(30px, 3.4vw, 52px); line-height: 1.22; letter-spacing: -0.05em; margin-bottom: 18px; }
 #wrapper > footer .footer-content > .text { color: #c3c8dc; margin-bottom: 34px; }
-#wrapper > footer .tf-social-1 { justify-content: flex-start !important; flex-wrap: wrap; gap: 10px; max-width: 560px; }
-#wrapper > footer .tf-social-1 a { background: rgba(255, 255, 255, 0.1); color: #fff; }
+/* 푸터 버튼 네 개: 크기가 같은 두 칸 두 줄 */
+#wrapper > footer .tf-social-1 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; align-items: stretch; gap: 10px; max-width: 640px; }
+#wrapper > footer .tf-social-1 a { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: auto; min-width: 0; min-height: 76px; padding: 14px 20px 14px 26px; background: rgba(255, 255, 255, 0.1); color: #fff; line-height: 1.4; text-align: left; word-break: keep-all; text-wrap: balance; }
 #wrapper > footer .tf-social-1 a:hover { background: #fff; color: var(--at-ink); }
 #wrapper > footer .tf-social-1 .social-item { background: none; border: 1px solid currentColor; }
 #wrapper > footer .tf-social-1 .social-item .icon { color: currentColor; }
+#wrapper > footer .tf-social-1 .social-item { flex: none; margin: 0; }
+@media (max-width: 575px) { #wrapper > footer .tf-social-1 { gap: 8px; } #wrapper > footer .tf-social-1 a { flex-direction: column; align-items: flex-start; min-height: 104px; padding: 14px 12px 12px 14px; gap: 10px; font-size: 14.5px; letter-spacing: -0.03em; } #wrapper > footer .tf-social-1 .social-item { align-self: flex-end; width: 28px; height: 28px; } }
 #wrapper > footer .footer-bottom { background: none; box-shadow: none; border-top: 1px solid rgba(255, 255, 255, 0.18); padding: 24px 0 0; color: #fff; }
 #wrapper > footer .footer-bottom a { color: #fff; }
 #wrapper > footer .action-go-top { background: none; box-shadow: none; }
