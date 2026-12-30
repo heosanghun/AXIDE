@@ -4,7 +4,7 @@ const lang = () => (/^en/.test(document.documentElement.lang) ? "en" : "ko"), st
 const words = () => { const en = lang() === "en"; document.querySelectorAll(".rsi [data-en]").forEach((e) => { e.dataset.ko ??= e.innerHTML; const s = en ? e.dataset.en : e.dataset.ko; if (e.innerHTML !== s) e.innerHTML = s; }); stages.forEach((s) => s.setLang(lang())); };
 new MutationObserver(words).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); words();
 const near = (el, f) => { const o = new IntersectionObserver((e) => { if (e.at(-1).isIntersecting) { o.disconnect(); f(); } }, { rootMargin: "700px" }); o.observe(el); };
-async function mount(host, opt) { try { const { createStage } = await import("./stage.js?v=20261229e"), s = createStage(host.querySelector(".rsi-view"), { lang: lang(), onLost: () => host.classList.remove("is-on"), ...opt }); if (!s) return null; stages.push(s); await s.ready; s.setLang(lang()); host.classList.add("is-on"); return s; } catch (e) { console.warn("RSI stage:", e); return null; } }
+async function mount(host, opt) { try { const { createStage } = await import("./stage.js?v=20261230g"), s = createStage(host.querySelector(".rsi-view"), { lang: lang(), onLost: () => host.classList.remove("is-on"), ...opt }); if (!s) return null; stages.push(s); await s.ready; s.setLang(lang()); host.classList.add("is-on"); return s; } catch (e) { console.warn("RSI stage:", e); return null; } }
 const FULL = [0, 0, 2048, 1000], calm = matchMedia("(prefers-reduced-motion: reduce)").matches, slim = () => innerWidth < 768;
 
 /* 홈: 방 전체와 화면 속을 천천히 오간다 */

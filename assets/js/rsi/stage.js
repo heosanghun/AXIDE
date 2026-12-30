@@ -2,7 +2,7 @@
 // 영상 파일을 쓰지 않는다. 방의 빛은 선 조명 식으로 바로 계산해 가볍다.
 import * as THREE from "../../vendor/three/three.module.min.js";
 import { RECORD, START } from "./record.js?v=20261229e";
-import { COL, GATE, GENE, GROUPS, GX, GY, H, KEYS, ORB, TILES, VERDICT, W, makeUI, monitors, toneOf } from "./ui.js?v=20261229e";
+import { COL, GATE, GENE, GROUPS, GX, GY, H, KEYS, ORB, TILES, VERDICT, W, makeUI, monitors, toneOf } from "./ui.js?v=20261230g";
 
 const S = 8 / H, CY = 5.3, px = (x, y, z = 0) => new THREE.Vector3((x - W / 2) * S, CY - (y - H / 2) * S, z), rgb = (h) => new THREE.Color().setStyle(h, THREE.LinearSRGBColorSpace);
 const WARM = [1, 0.72, 0.52], LINES = [ // [시작, 끝, 색, 세기]
@@ -76,7 +76,7 @@ export function createStage(host, opt = {}) {
 
   /* ---------- 재생 ---------- */
   const st = { mat: opt.mat || "s45c", src: "record", gen: 0, kept: 0, score: 1, g: null, gene: null, group: -1, phase: "idle", tone: "dim", gates: [], method: { ...START }, base: [1, 1, 1], times: [1, 1, 1], hist: [], barsShown: 0 }, order = Object.keys(RECORD); let queue = [], lang = opt.lang || "ko", clock = 0, dirty = new Set([0, 1, 2]), auto = opt.auto !== false, ended = 0, over = false;
-  const reset = (mat, base, src) => { Object.assign(st, { mat, src, gen: 0, kept: 0, score: 1, g: null, gene: null, group: -1, phase: "idle", tone: "dim", gates: [], method: { ...START }, base, times: [...base], hist: [], barsShown: 0 }); clock = 0; ended = 0; over = false; want.fill(0); for (const i of [0, 1, 2]) dirty.add(i); opt.onState?.(st); };
+  const reset = (mat, base, src) => { Object.assign(st, { mat, src, gen: 0, kept: 0, start: 1, score: 1, g: null, gene: null, group: -1, phase: "idle", tone: "dim", gates: [], method: { ...START }, base, times: [...base], hist: [], barsShown: 0 }); clock = 0; ended = 0; over = false; want.fill(0); for (const i of [0, 1, 2]) dirty.add(i); opt.onState?.(st); };
   const replay = (mat) => { queue = [...RECORD[mat].gens]; reset(mat, RECORD[mat].base, "record"); };
   const tone = (l, c) => aim[l].copy(rgb(COL[c]));
   const next = () => { const g = queue.shift(); Object.assign(st, { g, gen: g.gen, gene: g.gene, group: GENE[g.gene].group, phase: "propose", tone: "dim", gates: [], barsShown: 0 }); clock = 0; want.fill(0); const a = L0 + st.group, b = L1 + KEYS.indexOf(g.gene); want[a] = want[b] = 1; tone(a, "ice"); tone(b, "ice"); from.value = GENE[g.gene].y; punch.value = 0.7; for (const i of [0, 1, 2]) dirty.add(i); opt.onState?.(st); };
@@ -107,5 +107,5 @@ export function createStage(host, opt = {}) {
   const fonts = Promise.all([300, 400, 500, 600].map((w) => document.fonts?.load(`${w} 22px "Pretendard Variable"`, "재귀적자기개선엔진세대채택버림한계초과깎는깊이간격내려가이동순서조정값개옆면안쪽윗둥근바깥나선하강드릴한번높중심구멍마지막윤곽다음배연습도잠금브래킷플랜지포변형은의출발점더느림차없시험준비합니다량을넘지금하경가공간분평균최소재실제계산기록생탄강알루미늄티타")).filter(Boolean)).catch(() => {}).then(() => { for (const i of [0, 1, 2]) dirty.add(i); if (still) settle(); else draw(0); }); size();
   return { ready: fonts, state: st, canvas,
     setShot(v, hard) { shot = v; if (hard || still) { now = v; draw(0); } }, setPad(p) { pad = p; if (still) draw(0); }, setLang(l) { if (l === lang) return; lang = l; for (const i of [0, 1, 2]) dirty.add(i); if (!live) draw(0); },
-    replay(mat) { auto = false; replay(mat); if (still) settle(); }, /** 실행 결과를 한 세대씩 넣는다 */ begin(mat, base) { queue = []; reset(mat, base, "live"); }, push(g) { queue.push(g); }, finish() { over = true; }, draw: () => draw(0), settle };
+    replay(mat) { auto = false; replay(mat); if (still) settle(); }, /** 실행 결과를 한 세대씩 넣는다. from: 이어서 배울 때의 { gen, kept, score, times, method } */ begin(mat, base, from) { queue = []; reset(mat, base, "live"); if (from) { auto = false; Object.assign(st, from, { start: from.score, method: { ...START, ...from.method } }); } }, push(g) { queue.push(g); }, finish() { over = true; }, draw: () => draw(0), settle };
 }
