@@ -1,0 +1,85 @@
+/* AI 시험실(내부용) */
+.lab { margin-top: 0; background: var(--at-panel); border-radius: var(--at-r-panel); padding: clamp(36px, 4.4vw, 72px) var(--at-pad); color: var(--at-ink); min-height: calc(100vh - var(--at-gap) * 2); }
+.lab [hidden] { display: none !important; }
+#wrapper .lab h1 { margin: 0; font-weight: 300; font-size: clamp(32px, 3.7vw, 58px); line-height: 1.16; letter-spacing: -0.05em; word-break: keep-all; }
+.lab-lead { margin: 14px 0 0; max-width: 720px; text-wrap: pretty; font-size: 17px; line-height: 1.65; color: var(--at-ink-2); word-break: keep-all; }
+.lab-rule { margin: 26px 0 0; padding: 16px 20px; max-width: 860px; border-radius: 12px; background: #fff4d6; color: #4b3600; font-size: 15.5px; line-height: 1.65; word-break: keep-all; }
+.lab-rule b { font-weight: 700; }
+
+/* 잠금 화면 */
+.lab-gate { margin-top: 34px; max-width: 520px; font-size: 16px; line-height: 1.65; word-break: keep-all; }
+.lab-gate h2 { margin: 0 0 8px; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
+.lab-gate label { display: block; margin: 0 0 8px; font-weight: 600; }
+.lab-line { display: flex; gap: 10px; }
+.lab [role="status"] { min-height: 26px; margin: 10px 0 0; color: var(--at-ink-2); font-size: 15px; }
+
+/* 입력 요소 */
+#wrapper .lab :is(input[type="password"], textarea, select) { width: 100%; height: auto; margin: 0; padding: 13px 16px; border: 1px solid #8b91a3; border-radius: 12px; background: #fff; color: var(--at-ink); font: inherit; font-size: 16px; line-height: 1.55; letter-spacing: -0.01em; }
+#wrapper .lab .lab-row select { width: auto; max-width: 100%; height: 52px; min-height: 0; padding-block: 0; line-height: 50px; text-overflow: ellipsis; padding-right: 40px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%230b1030' stroke-width='1.8'%3E%3Cpath d='m3 5 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
+#wrapper .lab textarea { min-height: 120px; resize: vertical; }
+.lab button { font-family: inherit; }
+.lab-go { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 0; border-radius: 12px; background: var(--at-iris); color: #fff; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.lab-go:hover { background: #3a26cf; }
+.lab-go:disabled { background: #6b7185; }
+.lab-sub { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--at-tone); color: var(--at-ink); font-size: 15.5px; font-weight: 500; line-height: 1.2; cursor: pointer; }
+.lab-sub:hover { background: #e3e5ec; }
+
+/* 작업 화면 */
+.lab-app { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px clamp(20px, 2.6vw, 44px); margin-top: 34px; align-items: start; }
+.lab-tabs { display: grid; gap: 4px; position: sticky; top: 20px; }
+.lab-tabs [role="tab"] { display: flex; align-items: center; min-height: 48px; line-height: 1.3; padding: 0 16px; border: 0; border-radius: 12px; background: none; color: var(--at-ink); text-align: left; font-size: 16px; font-weight: 500; letter-spacing: -0.02em; }
+.lab-tabs [role="tab"]:hover { background: var(--at-tone); }
+.lab-tabs [aria-selected="true"], .lab-tabs [aria-selected="true"]:hover { background: var(--at-ink); color: #fff; }
+.lab-out { margin-top: 12px; }
+.lab-panel > p { margin: 0 0 18px; max-width: 680px; color: var(--at-ink-2); font-size: 16px; line-height: 1.65; word-break: keep-all; }
+.lab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lab-row + textarea { margin-top: 0; }
+.lab textarea + .lab-row { margin: 12px 0 0; }
+.lab-row label { font-size: 15px; font-weight: 600; }
+.lab-seg { display: flex; gap: 18px; margin: 0; padding: 0; border: 0; }
+.lab-seg label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; font-weight: 500; }
+#wrapper .lab-seg input { appearance: auto; width: 18px; height: 18px; margin: 0; accent-color: var(--at-iris); }
+.lab-attach input, .lab-start input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.lab :is(.lab-attach, .lab-start):focus-within .lab-sub { outline: 2px solid var(--at-iris); outline-offset: 3px; }
+.lab-pic { display: flex; align-items: center; gap: 10px; }
+.lab-pic img { width: 64px; height: 50px; object-fit: cover; border-radius: 8px; }
+.lab-x { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--at-ink); font-size: 15px; text-decoration: underline; }
+
+.lab-log { height: clamp(320px, 52vh, 620px); overflow-y: auto; margin-bottom: 14px; padding: 20px; border-radius: 16px; background: var(--at-tone); overscroll-behavior: contain; }
+.lab-log:empty::before { content: "아직 나눈 대화가 없습니다. 아래에 질문을 적어 보세요."; color: var(--at-ink-2); font-size: 16px; }
+.lab-me { width: fit-content; max-width: min(640px, 88%); margin: 0 0 14px auto; padding: 12px 18px; border-radius: 16px; background: var(--at-ink); color: #fff; }
+.lab-me p { margin: 0; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.65; }
+.lab-me img { display: block; max-width: 260px; max-height: 200px; margin-bottom: 10px; border-radius: 10px; }
+.lab-bot { width: fit-content; max-width: min(760px, 96%); margin: 0 0 22px; padding: 14px 20px; border-radius: 16px; background: #fff; }
+.lab-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.7; }
+.lab-text pre { margin: 10px 0; padding: 14px 16px; border-radius: 10px; background: #12152c; color: #eef0ff; font-size: 14.5px; line-height: 1.6; white-space: pre; overflow-x: auto; }
+.lab-bot details { margin-bottom: 8px; color: var(--at-ink-2); font-size: 15px; }
+.lab-bot details p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-bot small { display: block; margin-top: 8px; color: var(--at-ink-2); font-size: 14px; }
+.lab-bot small:empty { display: none; }
+.lab-bot.is-bad .lab-text, .lab-bad { color: #b3261e; }
+.lab-ok { color: #0b6b4b; }
+
+.lab-result { margin-top: 18px; padding: 20px; min-height: 96px; border-radius: 16px; background: var(--at-tone); font-size: 16.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-result:empty::before { content: "결과가 여기에 나옵니다."; color: var(--at-ink-2); }
+.lab-result :is(img, video) { display: block; max-width: 100%; max-height: 70vh; border-radius: 12px; }
+.lab-save { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; color: var(--at-iris); font-weight: 600; text-decoration: underline; }
+.lab-result p { margin: 0; }
+.lab-marks { line-height: 2.2; }
+.lab-marks mark { padding: 3px 8px; border-radius: 8px; background: #d9d3ff; color: var(--at-ink); }
+.lab-marks mark small { margin-left: 6px; font-size: 13px; font-weight: 700; color: #3a26cf; }
+
+.lab-more { margin-top: clamp(40px, 5vw, 72px); padding-top: 28px; border-top: 1px solid var(--at-line); }
+#wrapper .lab-more h2 { margin: 0 0 8px; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
+.lab-more p { margin: 0 0 14px; color: var(--at-ink-2); font-size: 16px; line-height: 1.65; }
+.lab-more ul { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; list-style: none; }
+.lab-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--at-iris); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .lab-app { grid-template-columns: minmax(0, 1fr); }
+  .lab-tabs { position: static; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+  .lab-tabs [role="tab"] { background: var(--at-tone); justify-content: center; text-align: center; padding: 0 8px; }
+  .lab-out { margin-top: 0; }
+  .lab-log { padding: 14px; }
+  #wrapper .lab .lab-row select { flex: 1 1 100%; width: 100%; min-width: 0; }
+}

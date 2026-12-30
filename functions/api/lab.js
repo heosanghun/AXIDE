@@ -1,0 +1,186 @@
+/**
+ * Cloudflare Pages Function: /api/lab — AI 시험실(내부용)
+ * 엔비디아 무료 엔드포인트는 "내부 시험·평가"에만 쓸 수 있어서 비밀번호로 잠근다.
+ * Pages 비밀 변수 두 개가 모두 있어야 열린다.
+ *   NVIDIA_API_KEY  build.nvidia.com 에서 받은 키 (nvapi-…). 브라우저로 내려보내지 않는다.
+ *   LAB_PASSWORD    내부 비밀번호. 12자 이상이어야 한다.
+ * 입력과 답은 이 서버에 저장하거나 기록하지 않는다.
+ */
+const BASE = "https://integrate.api.nvidia.com/v1";
+const COSMOS = "https://ai.api.nvidia.com/v1/cosmos/nvidia/cosmos3-nano";
+const COOKIE = "__Host-axide_lab";
+const HOURS = 8;
+const MAX_BODY = 6_000_000;
+const TRIES = 8; // 10분 동안 같은 주소에서 허용하는 비밀번호 실패 횟수
+
+// 이름: 그림을 읽는지
+const CHAT = {
+  "moonshotai/kimi-k3.1-pro": true,
+  "z-ai/glm-5.3-flash": true,
+  "minimaxai/minimax-m3.1-flash": true,
+  "poolside/laguna-xs-2.1": false,
+  "stepfun-ai/step-5-preview": true,
+  "nvidia/nemotron-3-ultra-550b-a55b": false,
+  "nvidia/nemotron-3.5-super-vl-120b-a12b": true,
+  "nvidia/nemotron-3.5-lightning-30b-a3b": false,
+  "nvidia/nemotron-3.5-bolt-e4b": false,
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": true,
+  "thinkingmachines/inkling-2-mini": true,
+  "thinkingmachines/inkling-2-small": true,
+};
+const LANGS = ["en", "ko", "ja", "zh-cn", "zh-tw", "de", "fr", "es-es", "es-us", "it", "pt-br", "ru", "vi", "th", "id", "ar", "tr"];
+const LABELS = ["full_name", "email", "phone_number", "street_address", "city", "postal_code", "date_of_birth", "national_id_number", "passport_number", "card_number", "bank_account", "ip_address", "username", "password", "api_key"];
+const SHAPES = ["16_9", "1_1", "9_16"];
+
+const enc = new TextEncoder();
+const json = (data, status = 200, extra = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...extra },
+  });
+const fail = (code, status) => json({ error: code }, status);
+const ready = (env) => Boolean(env.NVIDIA_API_KEY && env.LAB_PASSWORD && env.LAB_PASSWORD.length >= 12);
+
+const hmacKey = (secret, usage) => crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const unhex = (s) => new Uint8Array((s.match(/../g) || []).map((h) => parseInt(h, 16)));
+
+async function makeToken(env) {
+  const exp = String(Date.now() + HOURS * 3600e3);
+  const sig = await crypto.subtle.sign("HMAC", await hmacKey(env.LAB_PASSWORD, "sign"), enc.encode("axide-lab:" + exp));
+  return exp + "." + hex(sig);
+}
+async function hasSession(request, env) {
+  const m = (request.headers.get("Cookie") || "").match(new RegExp("(?:^|;\\s*)" + COOKIE + "=(\\d{13})\\.([0-9a-f]{64})(?:;|$)"));
+  if (!m || Number(m[1]) < Date.now()) return false;
+  return crypto.subtle.verify("HMAC", await hmacKey(env.LAB_PASSWORD, "verify"), unhex(m[2]), enc.encode("axide-lab:" + m[1]));
+}
+// 길이나 앞글자로 비밀번호를 짐작할 수 없게, 서명끼리 비교한다
+async function samePassword(given, env) {
+  const mac = await crypto.subtle.sign("HMAC", await hmacKey(env.LAB_PASSWORD, "sign"), enc.encode("pw:" + env.LAB_PASSWORD));
+  return crypto.subtle.verify("HMAC", await hmacKey(env.LAB_PASSWORD, "verify"), mac, enc.encode("pw:" + given));
+}
+const cookie = (value, age) => `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
+
+async function login(request, env, body) {
+  const ip = request.headers.get("CF-Connecting-IP") || "local";
+  const slot = new Request("https://axide-lab.invalid/tries/" + encodeURIComponent(ip));
+  const store = globalThis.caches?.default;
+  const hit = store && (await store.match(slot));
+  const tries = hit ? Number(await hit.text()) || 0 : 0;
+  if (tries >= TRIES) return fail("too_many_tries", 429);
+  const given = typeof body.password === "string" ? body.password.slice(0, 200) : "";
+  if (!(await samePassword(given, env))) {
+    if (store) await store.put(slot, new Response(String(tries + 1), { headers: { "Cache-Control": "max-age=600" } }));
+    await new Promise((r) => setTimeout(r, 600));
+    return fail("wrong_password", 401);
+  }
+  return json({ ok: true }, 200, { "Set-Cookie": cookie(await makeToken(env), HOURS * 3600) });
+}
+
+function text(v, max) {
+  const s = typeof v === "string" ? v.trim() : "";
+  if (!s) throw fail("empty", 400);
+  if (s.length > max) throw fail("too_long", 400);
+  return s;
+}
+const image = (v) => {
+  if (typeof v !== "string" || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) throw fail("bad_image", 400);
+  return v;
+};
+
+function chatBody(b) {
+  if (!Object.hasOwn(CHAT, b.model)) throw fail("bad_model", 400);
+  if (!Array.isArray(b.messages) || !b.messages.length || b.messages.length > 40) throw fail("bad_messages", 400);
+  const messages = b.messages.map((m) => {
+    if (m?.role !== "user" && m?.role !== "assistant") throw fail("bad_messages", 400);
+    const t = text(m.text, 40000);
+    if (!m.image) return { role: m.role, content: t };
+    if (!CHAT[b.model] || m.role !== "user") throw fail("no_vision", 400);
+    return { role: "user", content: [{ type: "text", text: t }, { type: "image_url", image_url: { url: image(m.image) } }] };
+  });
+  return { model: b.model, messages, max_tokens: 4096, stream: true };
+}
+function translateBody(b) {
+  if (!LANGS.includes(b.from) || !LANGS.includes(b.to) || b.from === b.to || (b.from !== "en" && b.to !== "en")) throw fail("bad_lang", 400);
+  return {
+    model: "nvidia/riva-translate-4b-instruct-v2",
+    messages: [{ role: "system", content: b.from + "-" + b.to }, { role: "user", content: text(b.text, 4000) }],
+    temperature: 0, max_tokens: 4096, stream: false,
+  };
+}
+function mediaBody(b) {
+  const shape = SHAPES.includes(b.shape) ? b.shape : "16_9";
+  const prompt = text(b.prompt, 4000);
+  if (b.mode === "image") return { model_mode: "text2image", prompt, resolution: "720_" + shape };
+  if (b.mode !== "video") throw fail("bad_mode", 400);
+  const out = { model_mode: b.image ? "image2video" : "text2video", prompt, resolution: "480_" + shape, num_frames: 49, fps: 24 };
+  if (b.image) out.input_reference = image(b.image);
+  return out;
+}
+
+function upstreamError(status) {
+  if (status === 401 || status === 403) return fail("key_rejected", 502);
+  if (status === 404 || status === 410) return fail("model_gone", 502);
+  if (status === 429) return fail("rate_limited", 429);
+  if (status === 400 || status === 413 || status === 422) return fail("refused", 422);
+  return fail("upstream", 502);
+}
+async function call(url, payload, env, signal) {
+  const auth = { Authorization: "Bearer " + env.NVIDIA_API_KEY };
+  let r = await fetch(url, {
+    method: "POST", signal, body: JSON.stringify(payload),
+    headers: { ...auth, "Content-Type": "application/json", Accept: payload.stream ? "text/event-stream" : "application/json" },
+  });
+  // 오래 걸리는 요청은 202와 번호를 먼저 준다
+  for (let i = 0; r.status === 202 && i < 20; i++) {
+    const id = r.headers.get("NVCF-REQID") || "";
+    if (!/^[0-9a-f-]{36}$/i.test(id) || url === COSMOS) return fail("pending", 504);
+    await new Promise((ok) => setTimeout(ok, 3000));
+    r = await fetch(BASE + "/status/" + id, { headers: { ...auth, Accept: "application/json" }, signal });
+  }
+  if (r.status === 202) return fail("pending", 504);
+  if (!r.ok) {
+    await r.body?.cancel();
+    return upstreamError(r.status);
+  }
+  return new Response(r.body, {
+    headers: { "Content-Type": r.headers.get("Content-Type") || "application/json", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+  });
+}
+
+export async function onRequestGet({ request, env }) {
+  const ok = ready(env);
+  return json({ ready: ok, open: ok && (await hasSession(request, env)) });
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    if (request.headers.get("Origin") !== new URL(request.url).origin) return fail("bad_origin", 403);
+    if (!ready(env)) return fail("not_ready", 503);
+    if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY) return fail("too_long", 413);
+    const raw = await request.text();
+    if (raw.length > MAX_BODY) return fail("too_long", 413);
+    let body;
+    try { body = JSON.parse(raw); } catch { return fail("bad_json", 400); }
+    if (!body || typeof body !== "object") return fail("bad_json", 400);
+
+    if (body.action === "login") return await login(request, env, body);
+    if (body.action === "logout") return json({ ok: true }, 200, { "Set-Cookie": cookie("", 0) });
+    if (!(await hasSession(request, env))) return fail("locked", 401);
+
+    const chat = BASE + "/chat/completions";
+    switch (body.action) {
+      case "chat": return await call(chat, chatBody(body), env, request.signal);
+      case "translate": return await call(chat, translateBody(body), env, request.signal);
+      case "media": return await call(COSMOS, mediaBody(body), env, request.signal);
+      case "pii":
+        return await call(chat, { model: "fastino/gliner2-pii", messages: [{ role: "user", content: text(body.text, 8000) }], labels: LABELS, threshold: 0.3, flat_ner: true }, env, request.signal);
+      case "guard":
+        return await call(chat, { model: "nvidia/llama-3.1-nemotron-safety-guard-8b-v3", messages: [{ role: "user", content: text(body.text, 8000) }], temperature: 0, stream: false }, env, request.signal);
+      default: return fail("bad_action", 400);
+    }
+  } catch (e) {
+    return e instanceof Response ? e : fail("upstream", 502);
+  }
+}

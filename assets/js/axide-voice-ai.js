@@ -2872,6 +2872,7 @@
     "기술 아카이브 (3열)": "Technical Archive (3-Column)",
     "DEQ 상수 메모리 & 감사 봉인 상세": "DEQ O(1) Constant Memory & Audit Seal",
     "도입문의": "Contact",
+    "AI 시험실(내부용)": "AI lab (internal)",
     "1시간 현장 데모 신청": "Book 1-Hr Field Demo",
     "스토리 & 도해 정독하기": "Read Full Story & Diagrams",
     "박사논문 · 폐쇄망 도해 보기": "View Ph.D. & Air-Gap Diagrams",
