@@ -94,3 +94,10 @@
   #wrapper .lab .lab-row select { flex: 1 1 100%; width: 100%; min-width: 0; }
 }
 @media (max-width: 1279px) { .lab { padding-top: 96px; } }
+.lab-probed:empty { display: none; }
+.lab-probed { margin-bottom: 14px; padding: 16px 20px; border: 1px solid var(--at-line); border-radius: 16px; font-size: 15.5px; line-height: 1.6; }
+.lab-probed p { margin: 0 0 8px; font-weight: 600; }
+.lab-probed ul { margin: 0; padding: 0; list-style: none; }
+.lab-probed li { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 2px 16px; padding: 5px 0; overflow-wrap: anywhere; }
+.lab-probed b { font-weight: 500; }
+@media (max-width: 700px) { .lab-probed li { grid-template-columns: minmax(0, 1fr); } }

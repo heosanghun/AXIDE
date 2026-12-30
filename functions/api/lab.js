@@ -129,12 +129,22 @@ function mediaBody(b) {
   return out;
 }
 
-function upstreamError(status) {
-  if (status === 401 || status === 403) return fail("key_rejected", 502);
-  if (status === 404 || status === 410) return fail("model_gone", 502);
-  if (status === 429) return fail("rate_limited", 429);
-  if (status === 400 || status === 413 || status === 422) return fail("refused", 422);
-  return fail("upstream", 502);
+// 로그인한 사람에게만 보이므로, 엔비디아가 준 코드와 짧은 설명을 함께 돌려준다
+async function upstreamError(r) {
+  const status = r.status;
+  let detail = "";
+  try {
+    const t = (await r.text()).slice(0, 2000);
+    try { const j = JSON.parse(t); detail = j.detail || j.error?.message || j.message || j.title || ""; } catch { detail = /<html/i.test(t) ? "" : t; }
+    detail = String(typeof detail === "string" ? detail : JSON.stringify(detail)).replace(/nvapi-[\w-]+/g, "").slice(0, 200);
+  } catch {}
+  const [code, out] =
+    status === 401 || status === 403 ? ["key_rejected", 502]
+    : status === 404 || status === 410 ? ["model_gone", 502]
+    : status === 429 ? ["rate_limited", 429]
+    : status === 400 || status === 413 || status === 422 ? ["refused", 422]
+    : ["upstream", 502];
+  return json({ error: code, status, detail }, out);
 }
 async function call(url, payload, env, signal) {
   const auth = { Authorization: "Bearer " + env.NVIDIA_API_KEY };
@@ -150,10 +160,7 @@ async function call(url, payload, env, signal) {
     r = await fetch(BASE + "/status/" + id, { headers: { ...auth, Accept: "application/json" }, signal });
   }
   if (r.status === 202) return fail("pending", 504);
-  if (!r.ok) {
-    await r.body?.cancel();
-    return upstreamError(r.status);
-  }
+  if (!r.ok) return upstreamError(r);
   return new Response(r.body, {
     headers: { "Content-Type": r.headers.get("Content-Type") || "application/json", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
   });
@@ -184,6 +191,13 @@ export async function onRequestPost({ request, env: vars }) {
     const chat = BASE + "/chat/completions";
     switch (body.action) {
       case "chat": return await call(chat, chatBody(body), env, request.signal);
+      case "probe": { // 이 모델이 지금 답하는지 짧게 물어본다
+        const p = { ...chatBody({ model: body.model, messages: [{ role: "user", text: "Say OK." }] }), max_tokens: 16, stream: false };
+        const t0 = Date.now(), r = await call(chat, p, env, AbortSignal.timeout(40000));
+        if (!r.ok) return r;
+        await r.body?.cancel();
+        return json({ ok: true, ms: Date.now() - t0 });
+      }
       case "translate": return await call(chat, translateBody(body), env, request.signal);
       case "media": return await call(COSMOS, mediaBody(body), env, request.signal);
       case "pii":
@@ -193,6 +207,7 @@ export async function onRequestPost({ request, env: vars }) {
       default: return fail("bad_action", 400);
     }
   } catch (e) {
-    return e instanceof Response ? e : fail("upstream", 502);
+    if (e instanceof Response) return e;
+    return e?.name === "TimeoutError" ? fail("pending", 504) : json({ error: "upstream", detail: String(e?.name || "") }, 502);
   }
 }

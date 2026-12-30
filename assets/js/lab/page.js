@@ -19,17 +19,22 @@ const ERRORS = {
   rate_limited: "1분에 쓸 수 있는 횟수를 넘었습니다. 1분쯤 뒤에 다시 시도해 주세요.",
   refused: "엔비디아가 이 요청을 받지 않았습니다. 내용이나 그림을 바꿔 보세요.",
   pending: "시간이 너무 오래 걸려 멈췄습니다. 잠시 뒤에 다시 시도해 주세요.",
+  no_text: "엔비디아가 빈 답을 보냈습니다. 다시 보내거나 다른 모델을 골라 보세요.",
   upstream: "엔비디아 서버에서 답을 받지 못했습니다. 잠시 뒤에 다시 시도해 주세요.",
 };
-const say = (e) => (e?.name === "AbortError" ? "멈췄습니다." : ERRORS[e?.code] || "연결에 실패했습니다. 인터넷 연결을 확인해 주세요.");
+const say = (e) => {
+  if (e?.name === "AbortError") return "멈췄습니다.";
+  const why = [e?.status && `코드 ${e.status}`, e?.detail].filter(Boolean).join(", ");
+  return (ERRORS[e?.code] || "연결에 실패했습니다. 인터넷 연결을 확인해 주세요.") + (why ? ` (${why})` : "");
+};
 
 async function send(body, signal) {
   const r = await fetch("/api/lab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   if (r.ok) return r;
-  let code = "upstream", left;
-  try { const j = await r.json(); code = j.error || code; left = j.left; } catch {}
+  let code = "upstream", left, detail, status = r.status;
+  try { const j = await r.json(); code = j.error || code; left = j.left; detail = j.detail; status = j.status; } catch {}
   if (code === "locked") show("login", ERRORS.locked);
-  throw Object.assign(new Error(code), { code, left });
+  throw Object.assign(new Error(code), { code, left, detail, status });
 }
 
 /* ---------- 잠금 ---------- */
@@ -142,17 +147,23 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
     const next = [...talk, { role: "user", text: txt, ...(image && { image }) }];
     input.value = ""; pic.clear();
     const t0 = performance.now(), name = model.value;
-    let full = "", thought = "", cut = false;
+    let full = "", thought = "", cut = false, sent = "";
     try {
       const r = await send({ action: "chat", model: name, messages: next }, signal);
-      const rd = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      if (!/event-stream/.test(r.headers.get("Content-Type") || "")) { // 늦게 온 답은 한 덩어리로 온다
+        const c = (await r.json()).choices?.[0];
+        full = c?.message?.content || ""; thought = c?.message?.reasoning_content || ""; cut = c?.finish_reason === "length";
+        if (thought) { think.hidden = false; thinkText.textContent = thought; }
+        if (full) rich(body, full);
+      }
+      const rd = r.bodyUsed ? null : r.body.pipeThrough(new TextDecoderStream()).getReader();
       let buf = "";
-      for (;;) {
+      while (rd) {
         const { value, done } = await rd.read(); if (done) break;
         buf += value; const lines = buf.split("\n"); buf = lines.pop();
         for (const l of lines) {
           const d = l.trim(); if (!d.startsWith("data:") || d.endsWith("[DONE]")) continue;
-          let c; try { c = JSON.parse(d.slice(5)).choices?.[0]; } catch { continue; }
+          let c; try { const j = JSON.parse(d.slice(5)); if (j.error) sent = j.error.message || String(j.error); c = j.choices?.[0]; } catch { continue; }
           if (!c) continue;
           thought += c.delta?.reasoning_content || c.delta?.reasoning || ""; full += c.delta?.content || "";
           if (c.finish_reason === "length") cut = true;
@@ -162,7 +173,7 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
         if (full) rich(body, full); else if (thought) body.textContent = "생각하고 있습니다.";
         if (stick) down();
       }
-      if (!full) throw Object.assign(new Error(), { code: "upstream" });
+      if (!full) throw Object.assign(new Error(), sent ? { code: "upstream", detail: sent.slice(0, 200) } : { code: "no_text" });
       talk = [...next, { role: "assistant", text: full }];
       foot.textContent = `${name} · ${((performance.now() - t0) / 1000).toFixed(1)}초${cut ? " · 길이 제한으로 답이 잘렸습니다" : ""}`;
     } catch (e) {
@@ -170,6 +181,30 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
       else { body.textContent = say(e); bot.classList.add("is-bad"); input.value = txt; }
     }
     down();
+  });
+}
+
+/* ---------- 되는 모델 찾기 ---------- */
+{
+  const btn = $(".lab-probe"), out = $(".lab-probed"), model = $("#lab-model"), opts = [...model.options], names = opts.map((o) => o.textContent);
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    const rows = opts.map((o) => { const li = make("li"); li.append(make("b", "", o.value.split("/")[1]), make("span", "", "기다리는 중")); return li; });
+    const list = make("ul"); list.append(...rows); out.replaceChildren(list);
+    let next = 0; const good = [];
+    const work = async () => {
+      while (next < opts.length) {
+        const i = next++, note = rows[i].lastChild; note.textContent = "물어보는 중";
+        try {
+          const { ms } = await (await send({ action: "probe", model: opts[i].value })).json();
+          good.push(i); note.textContent = `됩니다 (${(ms / 1000).toFixed(1)}초)`; note.className = "lab-ok"; opts[i].textContent = names[i];
+        } catch (e) { note.textContent = say(e); note.className = "lab-bad"; opts[i].textContent = names[i] + " · 지금 안 됨"; }
+      }
+    };
+    await Promise.all([work(), work(), work()]);
+    btn.disabled = false;
+    if (good.length && !good.includes(model.selectedIndex)) { model.selectedIndex = Math.min(...good); model.dispatchEvent(new Event("change")); }
+    out.prepend(make("p", "", good.length ? `${opts.length}개 가운데 ${good.length}개가 지금 됩니다. 되는 모델로 골라 두었습니다.` : "지금은 되는 모델이 없습니다. 아래 이유를 확인해 주세요."));
   });
 }
 

@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
     <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230j">
-    <link rel="stylesheet" type="text/css" href="assets/css/lab.css?v=20261231d">
+    <link rel="stylesheet" type="text/css" href="assets/css/lab.css?v=20261231e">
 
     <!-- Favicon and Touch Icons  -->
     <link rel="shortcut icon" href="assets/images/logo/favicon.svg?v=20261105v99">
@@ -186,7 +186,8 @@
                 </div>
                 <div>
                     <div class="lab-panel" role="tabpanel" id="lab-p-chat" aria-labelledby="lab-t-chat">
-                        <div class="lab-row"><label for="lab-model">모델</label><select id="lab-model"><option value="moonshotai/kimi-k3.1-pro" data-eye>kimi-k3.1-pro (긴 코딩 작업, 그림 읽기)</option><option value="z-ai/glm-5.3-flash" data-eye>glm-5.3-flash (코딩과 글 정리, 그림 읽기)</option><option value="minimaxai/minimax-m3.1-flash" data-eye>minimax-m3.1-flash (코딩, 그림 읽기)</option><option value="poolside/laguna-xs-2.1">laguna-xs-2.1 (코딩과 터미널 작업)</option><option value="stepfun-ai/step-5-preview" data-eye>step-5-preview (긴 자료 읽기, 그림 읽기)</option><option value="nvidia/nemotron-3-ultra-550b-a55b">nemotron-3-ultra-550b-a55b (깊이 생각하는 일)</option><option value="nvidia/nemotron-3.5-super-vl-120b-a12b" data-eye>nemotron-3.5-super-vl-120b-a12b (코딩, 그림 읽기)</option><option value="nvidia/nemotron-3.5-lightning-30b-a3b">nemotron-3.5-lightning-30b-a3b (빠른 답)</option><option value="nvidia/nemotron-3.5-bolt-e4b">nemotron-3.5-bolt-e4b (짧고 가벼운 일)</option><option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning" data-eye>nemotron-3-nano-omni-30b-a3b-reasoning (그림을 보고 생각하기)</option><option value="thinkingmachines/inkling-2-mini" data-eye>inkling-2-mini (두루 쓰기, 그림 읽기)</option><option value="thinkingmachines/inkling-2-small" data-eye>inkling-2-small (두루 쓰기, 그림 읽기)</option></select><button type="button" class="lab-sub lab-new">새 대화</button></div>
+                        <div class="lab-row"><label for="lab-model">모델</label><select id="lab-model"><option value="moonshotai/kimi-k3.1-pro" data-eye>kimi-k3.1-pro (긴 코딩 작업, 그림 읽기)</option><option value="z-ai/glm-5.3-flash" data-eye>glm-5.3-flash (코딩과 글 정리, 그림 읽기)</option><option value="minimaxai/minimax-m3.1-flash" data-eye>minimax-m3.1-flash (코딩, 그림 읽기)</option><option value="poolside/laguna-xs-2.1">laguna-xs-2.1 (코딩과 터미널 작업)</option><option value="stepfun-ai/step-5-preview" data-eye>step-5-preview (긴 자료 읽기, 그림 읽기)</option><option value="nvidia/nemotron-3-ultra-550b-a55b">nemotron-3-ultra-550b-a55b (깊이 생각하는 일)</option><option value="nvidia/nemotron-3.5-super-vl-120b-a12b" data-eye>nemotron-3.5-super-vl-120b-a12b (코딩, 그림 읽기)</option><option value="nvidia/nemotron-3.5-lightning-30b-a3b">nemotron-3.5-lightning-30b-a3b (빠른 답)</option><option value="nvidia/nemotron-3.5-bolt-e4b">nemotron-3.5-bolt-e4b (짧고 가벼운 일)</option><option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning" data-eye>nemotron-3-nano-omni-30b-a3b-reasoning (그림을 보고 생각하기)</option><option value="thinkingmachines/inkling-2-mini" data-eye>inkling-2-mini (두루 쓰기, 그림 읽기)</option><option value="thinkingmachines/inkling-2-small" data-eye>inkling-2-small (두루 쓰기, 그림 읽기)</option></select><button type="button" class="lab-sub lab-new">새 대화</button><button type="button" class="lab-sub lab-probe">되는 모델 찾기</button></div>
+                        <div class="lab-probed" aria-live="polite"></div>
                         <div class="lab-log" role="log" aria-label="대화 내용" tabindex="0"></div>
                         <form>
                             <textarea id="lab-chat-in" aria-label="질문" placeholder="질문을 적어 주세요. Enter로 보내고 Shift+Enter로 줄을 바꿉니다." maxlength="40000" data-enter></textarea>
@@ -486,7 +487,7 @@
     <script src="assets/js/main.js?v=20261107v170"></script>
     <script src="assets/js/atelier.js?v=20261230g"></script>
     <script src="assets/js/axide-voice-ai.js?v=20261231a"></script>
-    <script type="module" src="assets/js/lab/page.js?v=20261231d"></script>
+    <script type="module" src="assets/js/lab/page.js?v=20261231e"></script>
 </body>
 
 </html>
