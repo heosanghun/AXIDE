@@ -49,7 +49,7 @@
 .lab-log:empty::before { content: "아직 나눈 대화가 없습니다. 아래에 질문을 적어 보세요."; color: var(--at-ink-2); font-size: 16px; }
 .lab-me { width: fit-content; max-width: min(640px, 88%); margin: 0 0 14px auto; padding: 12px 18px; border-radius: 16px; background: var(--at-ink); color: #fff; }
 .lab-me p { margin: 0; color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.65; }
-.lab-me img { display: block; max-width: 260px; max-height: 200px; margin-bottom: 10px; border-radius: 10px; }
+.lab-me img { display: block; max-width: min(260px, 100%); max-height: 200px; margin-bottom: 10px; border-radius: 10px; }
 .lab-bot { width: fit-content; max-width: min(760px, 96%); margin: 0 0 22px; padding: 14px 20px; border-radius: 16px; background: #fff; }
 .lab-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.7; }
 .lab-text pre { margin: 10px 0; padding: 14px 16px; border-radius: 10px; background: #12152c; color: #eef0ff; font-size: 14.5px; line-height: 1.6; white-space: pre; overflow-x: auto; }
