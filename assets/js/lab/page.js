@@ -4,10 +4,10 @@ const $ = (s, el = root) => el.querySelector(s);
 const make = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
 const ERRORS = {
-  wrong_password: "비밀번호가 맞지 않습니다.",
+  wrong_password: "번호가 맞지 않습니다.",
   too_many_tries: "여러 번 틀려서 잠시 막았습니다. 10분 뒤에 다시 시도해 주세요.",
-  not_ready: "아직 키와 비밀번호가 등록되지 않았습니다.",
-  locked: "사용 시간이 끝났습니다. 비밀번호를 다시 넣어 주세요.",
+  not_ready: "아직 키와 번호가 등록되지 않았습니다.",
+  locked: "사용 시간이 끝났습니다. 번호를 다시 눌러 주세요.",
   empty: "내용을 먼저 적어 주세요.",
   too_long: "내용이 너무 깁니다. 줄여서 다시 보내 주세요.",
   bad_image: "읽을 수 없는 그림입니다. JPG, PNG, WebP 파일을 써 주세요.",
@@ -39,20 +39,25 @@ function show(view, note = "") {
 }
 $(".lab-login").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const btn = $(".lab-login button"), note = $(".lab-login [role=status]");
+  const btn = $(".lab-login .lab-go"), note = $(".lab-login [role=status]");
   btn.disabled = true; note.textContent = "확인하고 있습니다.";
   try { await send({ action: "login", password: $("#lab-pw").value }); show("open"); $("#lab-chat-in").focus(); }
   catch (e) {
-    note.textContent = say(e) + (e?.code === "wrong_password" ? ` 지금 ${[...$("#lab-pw").value.trim()].length}글자를 넣었습니다. 한글/영문과 대문자(Caps Lock)를 확인해 주세요.` : "");
-    $("#lab-pw").select();
+    note.textContent = say(e) + (e?.code === "wrong_password" ? ` ${pin.value.length}자리를 눌렀습니다. 처음부터 다시 눌러 주세요.` : "");
+    pin.value = "";
   }
   btn.disabled = false;
 });
 $(".lab-out").addEventListener("click", async () => { try { await send({ action: "logout" }); location.reload(); } catch (e) { alert(say(e)); } });
 
 /* ---------- 기능 고르기 ---------- */
-const peek = $("#lab-peek");
-peek.addEventListener("change", () => { $("#lab-pw").type = peek.checked ? "text" : "password"; });
+const pin = $("#lab-pw");
+pin.addEventListener("input", () => { pin.value = pin.value.replace(/\D/g, ""); });
+$(".lab-keys").addEventListener("click", (e) => {
+  const k = e.target.closest("button")?.dataset.key;
+  if (k === "back") pin.value = pin.value.slice(0, -1);
+  else if (k && pin.value.length < 20) pin.value += k;
+});
 
 const tabs = [...root.querySelectorAll('.lab-tabs [role="tab"]')];
 function pick(tab, focus) {

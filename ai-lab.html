@@ -12,7 +12,7 @@
     <meta name="author" content="AXIDE(법인 설립 준비 중)">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <meta name="description"
-        content="AXIDE 내부에서 엔비디아 무료 AI를 시험해 보는 페이지입니다. 비밀번호가 있어야 쓸 수 있습니다.">
+        content="AXIDE 내부에서 엔비디아 무료 AI를 시험해 보는 페이지입니다. 번호가 있어야 쓸 수 있습니다.">
 
     <!-- font -->
     <link rel="stylesheet" href="assets/fonts/fonts.css">
@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
     <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230j">
-    <link rel="stylesheet" type="text/css" href="assets/css/lab.css?v=20261231b">
+    <link rel="stylesheet" type="text/css" href="assets/css/lab.css?v=20261231c">
 
     <!-- Favicon and Touch Icons  -->
     <link rel="shortcut icon" href="assets/images/logo/favicon.svg?v=20261105v99">
@@ -160,16 +160,16 @@
 
         <section class="lab axide-no-i18n" lang="ko" data-view="wait">
             <h1>AI 시험실</h1>
-            <p class="lab-lead">엔비디아가 시험용으로 무료 제공하는 AI를 써 보는 내부 페이지입니다. 비밀번호를 받은 사람만 쓸 수 있습니다.</p>
+            <p class="lab-lead">엔비디아가 시험용으로 무료 제공하는 AI를 써 보는 내부 페이지입니다. 번호를 받은 사람만 쓸 수 있습니다.</p>
             <p class="lab-rule" data-for="login open"><b>도면, 고객 자료, 개인정보는 넣지 마세요.</b> 넣은 내용과 답은 엔비디아로 전송되고, 엔비디아가 제품과 AI를 고치는 데 쓸 수 있습니다. 결과는 시험에만 쓰고 고객에게 주거나 제품에 넣지 않습니다.</p>
 
             <div class="lab-gate" data-for="wait"><p>불러오고 있습니다.</p></div>
             <div class="lab-gate" data-for="offline" hidden><h2>연결하지 못했습니다</h2><p>인터넷 연결을 확인한 뒤 새로고침해 주세요.</p></div>
-            <div class="lab-gate" data-for="setup" hidden><h2>아직 준비 중입니다</h2><p>관리자가 API 키와 비밀번호를 등록하면 열립니다.</p></div>
+            <div class="lab-gate" data-for="setup" hidden><h2>아직 준비 중입니다</h2><p>관리자가 API 키와 번호를 등록하면 열립니다.</p></div>
             <form class="lab-gate lab-login" data-for="login" hidden>
-                <label for="lab-pw">내부 비밀번호</label>
-                <div class="lab-line"><input type="password" id="lab-pw" name="password" autocomplete="current-password" maxlength="200" required><button type="submit" class="lab-go">열기</button></div>
-                <label class="lab-peek"><input type="checkbox" id="lab-peek">입력한 글자 보기</label>
+                <label for="lab-pw">번호를 차례로 누른 뒤 열기를 누르세요</label>
+                <input type="text" id="lab-pw" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="번호" required>
+                <div class="lab-keys" role="group" aria-label="숫자판"><button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="back" class="is-word">지우기</button><button type="button" data-key="0">0</button><button type="submit" class="lab-go">열기</button></div>
                 <p role="status"></p>
             </form>
 
@@ -486,7 +486,7 @@
     <script src="assets/js/main.js?v=20261107v170"></script>
     <script src="assets/js/atelier.js?v=20261230g"></script>
     <script src="assets/js/axide-voice-ai.js?v=20261231a"></script>
-    <script type="module" src="assets/js/lab/page.js?v=20261231b"></script>
+    <script type="module" src="assets/js/lab/page.js?v=20261231c"></script>
 </body>
 
 </html>

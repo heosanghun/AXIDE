@@ -3,7 +3,7 @@
  * 엔비디아 무료 엔드포인트는 "내부 시험·평가"에만 쓸 수 있어서 비밀번호로 잠근다.
  * Pages 비밀 변수 두 개가 모두 있어야 열린다.
  *   NVIDIA_API_KEY  build.nvidia.com 에서 받은 키 (nvapi-…). 브라우저로 내려보내지 않는다.
- *   LAB_PASSWORD    내부 비밀번호. 12자 이상이어야 한다.
+ *   LAB_PASSWORD    숫자판으로 누르는 번호. 숫자만 8~20자리.
  * 입력과 답은 이 서버에 저장하거나 기록하지 않는다.
  */
 const BASE = "https://integrate.api.nvidia.com/v1";
@@ -11,7 +11,7 @@ const COSMOS = "https://ai.api.nvidia.com/v1/cosmos/nvidia/cosmos3-nano";
 const COOKIE = "__Host-axide_lab";
 const HOURS = 8;
 const MAX_BODY = 6_000_000;
-const TRIES = 8; // 10분 동안 같은 주소에서 허용하는 비밀번호 실패 횟수
+const TRIES = 5; // 10분 동안 같은 주소에서 허용하는 비밀번호 실패 횟수
 
 // 이름: 그림을 읽는지
 const CHAT = {
@@ -42,26 +42,27 @@ const fail = (code, status) => json({ error: code }, status);
 // 붙여 넣을 때 섞이는 앞뒤 빈칸과 보이지 않는 문자는 빼고, 한글은 한 가지 표기로 맞춘다
 const clean = (v) => (typeof v === "string" ? v : "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
 const secrets = (env) => ({ NVIDIA_API_KEY: clean(env.NVIDIA_API_KEY), LAB_PASSWORD: clean(env.LAB_PASSWORD) });
-const ready = (env) => Boolean(env.NVIDIA_API_KEY && env.LAB_PASSWORD.length >= 12);
+const ready = (env) => Boolean(env.NVIDIA_API_KEY && /^\d{8,20}$/.test(env.LAB_PASSWORD));
 
-const hmacKey = (secret, usage) => crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
+// 번호는 짧으므로 서명에는 긴 API 키를 함께 섞는다. 번호나 키를 바꾸면 열려 있던 화면도 닫힌다
+const hmacKey = (env, usage) => crypto.subtle.importKey("raw", enc.encode(env.NVIDIA_API_KEY + "|" + env.LAB_PASSWORD), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 const unhex = (s) => new Uint8Array((s.match(/../g) || []).map((h) => parseInt(h, 16)));
 
 async function makeToken(env) {
   const exp = String(Date.now() + HOURS * 3600e3);
-  const sig = await crypto.subtle.sign("HMAC", await hmacKey(env.LAB_PASSWORD, "sign"), enc.encode("axide-lab:" + exp));
+  const sig = await crypto.subtle.sign("HMAC", await hmacKey(env, "sign"), enc.encode("axide-lab:" + exp));
   return exp + "." + hex(sig);
 }
 async function hasSession(request, env) {
   const m = (request.headers.get("Cookie") || "").match(new RegExp("(?:^|;\\s*)" + COOKIE + "=(\\d{13})\\.([0-9a-f]{64})(?:;|$)"));
   if (!m || Number(m[1]) < Date.now()) return false;
-  return crypto.subtle.verify("HMAC", await hmacKey(env.LAB_PASSWORD, "verify"), unhex(m[2]), enc.encode("axide-lab:" + m[1]));
+  return crypto.subtle.verify("HMAC", await hmacKey(env, "verify"), unhex(m[2]), enc.encode("axide-lab:" + m[1]));
 }
 // 길이나 앞글자로 비밀번호를 짐작할 수 없게, 서명끼리 비교한다
 async function samePassword(given, env) {
-  const mac = await crypto.subtle.sign("HMAC", await hmacKey(env.LAB_PASSWORD, "sign"), enc.encode("pw:" + env.LAB_PASSWORD));
-  return crypto.subtle.verify("HMAC", await hmacKey(env.LAB_PASSWORD, "verify"), mac, enc.encode("pw:" + given));
+  const mac = await crypto.subtle.sign("HMAC", await hmacKey(env, "sign"), enc.encode("pw:" + env.LAB_PASSWORD));
+  return crypto.subtle.verify("HMAC", await hmacKey(env, "verify"), mac, enc.encode("pw:" + given));
 }
 const cookie = (value, age) => `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict`;
 
