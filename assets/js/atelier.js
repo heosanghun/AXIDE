@@ -91,4 +91,21 @@
       f.focus();
     });
   });
+
+  // 4) 전문 사이트 링크: 화면 언어에 맞춰 글과 주소를 바꾼다
+  var family = document.querySelectorAll(".at-sites [data-en], .at-family [data-en]");
+  var links = document.querySelectorAll("a[data-href-en]");
+  function siteWords() {
+    var en = /^en/.test(document.documentElement.lang);
+    family.forEach(function (e) {
+      if (!e.hasAttribute("data-ko")) e.setAttribute("data-ko", e.textContent);
+      e.textContent = e.getAttribute(en ? "data-en" : "data-ko");
+    });
+    links.forEach(function (a) {
+      if (!a.hasAttribute("data-href-ko")) a.setAttribute("data-href-ko", a.getAttribute("href"));
+      a.setAttribute("href", a.getAttribute(en ? "data-href-en" : "data-href-ko"));
+    });
+  }
+  new MutationObserver(siteWords).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  siteWords();
 })();
