@@ -42,7 +42,9 @@ const json = (data, status = 200, extra = {}) =>
 const fail = (code, status) => json({ error: code }, status);
 // 붙여 넣을 때 섞이는 앞뒤 빈칸과 보이지 않는 문자는 빼고, 한글은 한 가지 표기로 맞춘다
 const clean = (v) => (typeof v === "string" ? v : "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
-const secrets = (env) => ({ NVIDIA_API_KEY: clean(env.NVIDIA_API_KEY), LAB_PASSWORD: clean(env.LAB_PASSWORD) });
+// 엔비디아 키는 "nvapi-" + 64자다. 앞부분을 빼고 등록한 키는 여기서 붙여 준다
+const nvKey = (v) => clean(v).replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/^(?=[\w-]{64}$)(?!nvapi-)/, "nvapi-");
+const secrets = (env) => ({ NVIDIA_API_KEY: nvKey(env.NVIDIA_API_KEY), LAB_PASSWORD: clean(env.LAB_PASSWORD) });
 const ready = (env) => Boolean(env.NVIDIA_API_KEY && /^\d{6,20}$/.test(env.LAB_PASSWORD));
 
 // 번호는 짧으므로 서명에는 긴 API 키를 함께 섞는다. 번호나 키를 바꾸면 열려 있던 화면도 닫힌다
@@ -129,6 +131,7 @@ function mediaBody(b) {
   return out;
 }
 
+// Cloudflare 가 502, 504 응답을 자기 오류 화면으로 바꾸므로 엔비디아 쪽 실패는 424 로 알린다.
 // 로그인한 사람에게만 보이므로, 엔비디아가 준 코드와 짧은 설명을 함께 돌려준다
 async function upstreamError(r) {
   const status = r.status;
@@ -139,11 +142,11 @@ async function upstreamError(r) {
     detail = String(typeof detail === "string" ? detail : JSON.stringify(detail)).replace(/nvapi-[\w-]+/g, "").slice(0, 200);
   } catch {}
   const [code, out] =
-    status === 401 || status === 403 ? ["key_rejected", 502]
-    : status === 404 || status === 410 ? ["model_gone", 502]
+    status === 401 || status === 403 ? ["key_rejected", 424]
+    : status === 404 || status === 410 ? ["model_gone", 424]
     : status === 429 ? ["rate_limited", 429]
     : status === 400 || status === 413 || status === 422 ? ["refused", 422]
-    : ["upstream", 502];
+    : ["upstream", 424];
   return json({ error: code, status, detail }, out);
 }
 async function call(url, payload, env, signal) {
@@ -155,11 +158,11 @@ async function call(url, payload, env, signal) {
   // 오래 걸리는 요청은 202와 번호를 먼저 준다
   for (let i = 0; r.status === 202 && i < 20; i++) {
     const id = r.headers.get("NVCF-REQID") || "";
-    if (!/^[0-9a-f-]{36}$/i.test(id) || url === COSMOS) return fail("pending", 504);
+    if (!/^[0-9a-f-]{36}$/i.test(id) || url === COSMOS) return fail("pending", 424);
     await new Promise((ok) => setTimeout(ok, 3000));
     r = await fetch(BASE + "/status/" + id, { headers: { ...auth, Accept: "application/json" }, signal });
   }
-  if (r.status === 202) return fail("pending", 504);
+  if (r.status === 202) return fail("pending", 424);
   if (!r.ok) return upstreamError(r);
   return new Response(r.body, {
     headers: { "Content-Type": r.headers.get("Content-Type") || "application/json", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
@@ -208,6 +211,6 @@ export async function onRequestPost({ request, env: vars }) {
     }
   } catch (e) {
     if (e instanceof Response) return e;
-    return e?.name === "TimeoutError" ? fail("pending", 504) : json({ error: "upstream", detail: String(e?.name || "") }, 502);
+    return e?.name === "TimeoutError" ? fail("pending", 424) : json({ error: "upstream", detail: String(e?.name || "") }, 424);
   }
 }
