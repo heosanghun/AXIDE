@@ -93,7 +93,7 @@
   });
 
   // 4) 전문 사이트 링크: 화면 언어에 맞춰 글과 주소를 바꾼다
-  var family = document.querySelectorAll(".at-sites [data-en], .at-family [data-en]");
+  var family = document.querySelectorAll(".at-sites [data-en], .at-family [data-en], .sub-menu [data-en], .sub-nav-menu [data-en]");
   var links = document.querySelectorAll("a[data-href-en]");
   function siteWords() {
     var en = /^en/.test(document.documentElement.lang);

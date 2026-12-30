@@ -581,3 +581,9 @@ html:root .tf-header.header1 .at-sub2 { margin: 0; padding: 0; list-style: none;
   .at-family { flex-direction: column; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .at-site__pic { transition: none; } .at-site:hover .at-site__pic { transform: none; } }
+
+/* 메뉴에서 전문 사이트로 나가는 항목 */
+.at-out { display: inline-block; width: 13px; height: 13px; margin-left: 5px; vertical-align: -1px; background: currentColor; opacity: 0.65; -webkit-mask: var(--at-arrow) center / contain no-repeat; mask: var(--at-arrow) center / contain no-repeat; --at-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E"); }
+.item-link:hover > .at-out { opacity: 1; }
+.item-link.active > .at-out { display: none; }
+@media (max-width: 1279px) { .at-out { display: none; } }

@@ -175,3 +175,7 @@ html:root body header.tf-header .open-mb-menu.tf-btn { background: #1b1b1e !impo
   .fin-glass > div { padding: 10px 0; font-size: 15px; } .fin-line > div { padding-left: 26px; } .fin-line > div::before { margin-top: 17px; } .fin-line > div + div::before { margin-top: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .fin-glass { transform: none; } .fin-chain canvas { transition: none; } }
+@media (min-width: 1280px) {
+  html:root body .tf-header.header1 .menu-item .sub-menu .sub-menu-item a { color: #b9b9c0 !important; }
+  html:root body .tf-header.header1 .menu-item .sub-menu .sub-menu-item a:hover { color: #fff !important; }
+}
