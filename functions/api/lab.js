@@ -3,7 +3,7 @@
  * 엔비디아 무료 엔드포인트는 "내부 시험·평가"에만 쓸 수 있어서 비밀번호로 잠근다.
  * Pages 비밀 변수 두 개가 모두 있어야 열린다.
  *   NVIDIA_API_KEY  build.nvidia.com 에서 받은 키 (nvapi-…). 브라우저로 내려보내지 않는다.
- *   LAB_PASSWORD    숫자판으로 누르는 번호. 숫자만 8~20자리.
+ *   LAB_PASSWORD    숫자판으로 누르는 번호. 숫자만 6~20자리.
  * 입력과 답은 이 서버에 저장하거나 기록하지 않는다.
  */
 const BASE = "https://integrate.api.nvidia.com/v1";
@@ -11,7 +11,8 @@ const COSMOS = "https://ai.api.nvidia.com/v1/cosmos/nvidia/cosmos3-nano";
 const COOKIE = "__Host-axide_lab";
 const HOURS = 8;
 const MAX_BODY = 6_000_000;
-const TRIES = 5; // 10분 동안 같은 주소에서 허용하는 비밀번호 실패 횟수
+const TRIES = 5; // 10분 동안 같은 주소에서 허용하는 실패 횟수
+const TRIES_ALL = 30; // 1시간 동안 모든 주소를 합쳐 허용하는 실패 횟수 (Cloudflare 지역마다 따로 센다)
 
 // 이름: 그림을 읽는지
 const CHAT = {
@@ -42,7 +43,7 @@ const fail = (code, status) => json({ error: code }, status);
 // 붙여 넣을 때 섞이는 앞뒤 빈칸과 보이지 않는 문자는 빼고, 한글은 한 가지 표기로 맞춘다
 const clean = (v) => (typeof v === "string" ? v : "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
 const secrets = (env) => ({ NVIDIA_API_KEY: clean(env.NVIDIA_API_KEY), LAB_PASSWORD: clean(env.LAB_PASSWORD) });
-const ready = (env) => Boolean(env.NVIDIA_API_KEY && /^\d{8,20}$/.test(env.LAB_PASSWORD));
+const ready = (env) => Boolean(env.NVIDIA_API_KEY && /^\d{6,20}$/.test(env.LAB_PASSWORD));
 
 // 번호는 짧으므로 서명에는 긴 API 키를 함께 섞는다. 번호나 키를 바꾸면 열려 있던 화면도 닫힌다
 const hmacKey = (env, usage) => crypto.subtle.importKey("raw", enc.encode(env.NVIDIA_API_KEY + "|" + env.LAB_PASSWORD), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
@@ -68,17 +69,22 @@ const cookie = (value, age) => `${COOKIE}=${value}; Path=/; Max-Age=${age}; Http
 
 async function login(request, env, body) {
   const ip = request.headers.get("CF-Connecting-IP") || "local";
-  const slot = new Request("https://axide-lab.invalid/tries/" + encodeURIComponent(ip));
   const store = globalThis.caches?.default;
-  const hit = store && (await store.match(slot));
-  const tries = hit ? Number(await hit.text()) || 0 : 0;
+  const origin = new URL(request.url).origin;
+  const mine = new Request(origin + "/__lab-tries/" + encodeURIComponent(ip));
+  const all = new Request(origin + "/__lab-tries-all");
+  const count = async (slot) => Number(await (await store?.match(slot))?.text()) || 0;
+  const save = (slot, n, sec) => store?.put(slot, new Response(String(n), { headers: { "Cache-Control": "max-age=" + sec } }));
+  const [tries, total] = await Promise.all([count(mine), count(all)]);
   if (tries >= TRIES) return fail("too_many_tries", 429);
+  if (total >= TRIES_ALL) return fail("paused", 429);
   const given = clean(body.password).slice(0, 200);
   if (!(await samePassword(given, env))) {
-    if (store) await store.put(slot, new Response(String(tries + 1), { headers: { "Cache-Control": "max-age=600" } }));
+    await Promise.all([save(mine, tries + 1, 600), save(all, total + 1, 3600)]);
     await new Promise((r) => setTimeout(r, 600));
-    return fail("wrong_password", 401);
+    return json({ error: "wrong_password", left: TRIES - tries - 1 }, 401);
   }
+  await store?.delete(mine);
   return json({ ok: true }, 200, { "Set-Cookie": cookie(await makeToken(env), HOURS * 3600) });
 }
 

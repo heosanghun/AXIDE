@@ -6,6 +6,7 @@ const make = (tag, cls, txt) => { const e = document.createElement(tag); if (cls
 const ERRORS = {
   wrong_password: "번호가 맞지 않습니다.",
   too_many_tries: "여러 번 틀려서 잠시 막았습니다. 10분 뒤에 다시 시도해 주세요.",
+  paused: "틀린 번호가 여러 번 들어와 잠시 닫았습니다. 1시간쯤 뒤에 다시 시도해 주세요.",
   not_ready: "아직 키와 번호가 등록되지 않았습니다.",
   locked: "사용 시간이 끝났습니다. 번호를 다시 눌러 주세요.",
   empty: "내용을 먼저 적어 주세요.",
@@ -25,10 +26,10 @@ const say = (e) => (e?.name === "AbortError" ? "멈췄습니다." : ERRORS[e?.co
 async function send(body, signal) {
   const r = await fetch("/api/lab", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   if (r.ok) return r;
-  let code = "upstream";
-  try { code = (await r.json()).error || code; } catch {}
+  let code = "upstream", left;
+  try { const j = await r.json(); code = j.error || code; left = j.left; } catch {}
   if (code === "locked") show("login", ERRORS.locked);
-  throw Object.assign(new Error(code), { code });
+  throw Object.assign(new Error(code), { code, left });
 }
 
 /* ---------- 잠금 ---------- */
@@ -43,7 +44,7 @@ $(".lab-login").addEventListener("submit", async (ev) => {
   btn.disabled = true; note.textContent = "확인하고 있습니다.";
   try { await send({ action: "login", password: $("#lab-pw").value }); show("open"); $("#lab-chat-in").focus(); }
   catch (e) {
-    note.textContent = say(e) + (e?.code === "wrong_password" ? ` ${pin.value.length}자리를 눌렀습니다. 처음부터 다시 눌러 주세요.` : "");
+    note.textContent = say(e) + (e?.code === "wrong_password" ? ` ${pin.value.length}자리를 눌렀습니다. ${e.left ? `앞으로 ${e.left}번 더 눌러 볼 수 있습니다.` : "이제 10분 동안 막힙니다."}` : "");
     pin.value = "";
   }
   btn.disabled = false;

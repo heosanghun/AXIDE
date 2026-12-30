@@ -18,4 +18,4 @@
 - `blog-single.html` — 2026.12.10 방위산업기술 보호법 시행 및 Part Passport v1.0 암호학 아키텍처 백서
 - `contact.html` — 6주 파일럿 및 오프라인 현장 데모 시연 신청
 - `404.html` — 에어갭 보안 구역 안내
-- `ai-lab.html` — AI 시험실(내부용). 엔비디아 무료 엔드포인트를 내부에서 시험하는 잠긴 페이지. 서버 기능은 `functions/api/lab.js`이고, Cloudflare Pages 비밀 변수 `NVIDIA_API_KEY`와 `LAB_PASSWORD`(숫자판으로 누르는 번호, 숫자만 8~20자리)가 모두 있어야 열린다. 엔비디아 약관상 내부 시험·평가에만 쓸 수 있으므로 잠금을 풀어 공개하지 않는다.
+- `ai-lab.html` — AI 시험실(내부용). 엔비디아 무료 엔드포인트를 내부에서 시험하는 잠긴 페이지. 서버 기능은 `functions/api/lab.js`이고, Cloudflare Pages 비밀 변수 `NVIDIA_API_KEY`와 `LAB_PASSWORD`(숫자판으로 누르는 번호, 숫자만 6~20자리)가 모두 있어야 열린다. 엔비디아 약관상 내부 시험·평가에만 쓸 수 있으므로 잠금을 풀어 공개하지 않는다.
