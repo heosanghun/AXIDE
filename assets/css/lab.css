@@ -118,3 +118,4 @@
 .lab-table { overflow-x: auto; margin: 0 0 12px; }
 .lab-table table { border-collapse: collapse; font-size: 15px; }
 .lab-table :is(th, td) { padding: 8px 12px; border: 1px solid var(--at-line); text-align: left; vertical-align: top; }
+.lab-sent { color: var(--at-ink-2); font-size: 15px; }

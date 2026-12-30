@@ -123,8 +123,16 @@ function translateBody(b) {
     temperature: 0, max_tokens: 4096, stream: false,
   };
 }
+// 그림 모델은 영어를 가장 잘 알아듣는다. 한글이 섞인 설명은 영어로 옮기고, 번역이 안 되면 그대로 보낸다
+async function english(prompt, env, signal) {
+  if (!/[가-힣]/.test(prompt)) return prompt;
+  try {
+    const r = await call(BASE + "/chat/completions", translateBody({ from: "ko", to: "en", text: prompt }), env, AbortSignal.any([signal, AbortSignal.timeout(15000)]));
+    return (r.ok && (await r.json()).choices?.[0]?.message?.content?.trim().slice(0, 4000)) || prompt;
+  } catch (e) { if (signal.aborted) throw e; return prompt; }
+}
 async function picture(b, env, signal) {
-  const [width, height] = SIZES[b.shape] || SIZES["16_9"], prompt = text(b.prompt, 4000);
+  const [width, height] = SIZES[b.shape] || SIZES["16_9"], prompt = await english(text(b.prompt, 4000), env, signal);
   const ask = { prompt, width, height, steps: 4 };
   let r = await call(FLUX, ask, env, signal);
   // 설명서와 실제 서버가 다르다(설명서의 mode 를 서버는 거절한다). 거절한 항목은 빼고, 크기는 정사각형으로 바꿔 다시 부른다
@@ -138,9 +146,9 @@ async function picture(b, env, signal) {
   if (!r.ok) return r;
   const j = await r.json(), a = j.artifacts?.[0] || j.data?.[0] || j;
   const b64 = [a.base64, a.b64_json, a.image, a.b64_image].find((v) => typeof v === "string" && v)?.replace(/^data:[^,]*,/, "");
-  if (a.finishReason === "CONTENT_FILTERED") return fail("refused", 422);
+  if (a.finishReason === "CONTENT_FILTERED") return json({ error: "filtered", detail: "보낸 설명: " + prompt.slice(0, 300) }, 422);
   if (!b64) return json({ error: "upstream", detail: String(a.finishReason || Object.keys(a).join(" ")).slice(0, 200) }, 424);
-  return json({ b64_image: b64 });
+  return json({ b64_image: b64, prompt });
 }
 function mediaBody(b) {
   const shape = SHAPES.includes(b.shape) ? b.shape : "16_9";

@@ -18,6 +18,7 @@ const ERRORS = {
   video_off: "엔비디아가 영상 만들기 서버를 지금 열어 두지 않았습니다. 다시 열리면 이 단추가 그대로 작동합니다. 그림은 만들 수 있습니다.",
   model_gone: "지금은 이 모델을 쓸 수 없습니다. 목록에서 내려갔을 수 있습니다.",
   rate_limited: "1분에 쓸 수 있는 횟수를 넘었습니다. 1분쯤 뒤에 다시 시도해 주세요.",
+  filtered: "엔비디아의 안전 필터가 이 그림을 막았습니다. 문제없는 내용도 가끔 막힙니다. 장소, 색, 하는 일을 넣어 더 자세히 적어 보세요.",
   refused: "엔비디아가 이 요청을 받지 않았습니다. 내용이나 그림을 바꿔 보세요.",
   pending: "시간이 너무 오래 걸려 멈췄습니다. 잠시 뒤에 다시 시도해 주세요.",
   no_text: "엔비디아가 빈 답을 보냈습니다. 다시 보내거나 다른 모델을 골라 보세요.",
@@ -281,6 +282,7 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
       if (video) { view.controls = view.loop = view.muted = view.playsInline = true; view.autoplay = true; } else view.alt = prompt;
       const save = make("a", "lab-save", "내려받기"); save.href = url; save.download = video ? "axide-lab.mp4" : "axide-lab." + type.slice(6).replace("jpeg", "jpg");
       clearInterval(tick); out.replaceChildren(view, save);
+      if (j.prompt && j.prompt !== prompt) out.append(make("p", "lab-sent", "영어로 옮겨 보낸 설명: " + j.prompt));
     } catch (e) { clearInterval(tick); out.textContent = say(e); }
   });
 }
