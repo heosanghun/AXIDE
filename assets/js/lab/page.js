@@ -15,10 +15,13 @@ const ERRORS = {
   no_vision: "이 모델은 그림을 읽지 못합니다. 다른 모델을 고르거나 새 대화를 시작해 주세요.",
   bad_messages: "대화가 너무 길어졌습니다. 새 대화를 시작해 주세요.",
   key_rejected: "엔비디아가 API 키를 받아 주지 않습니다. 키가 맞는지 확인해 주세요.",
-  video_off: "엔비디아가 영상 만들기 서버를 지금 열어 두지 않았습니다. 다시 열리면 이 단추가 그대로 작동합니다. 그림은 만들 수 있습니다.",
+  video_off: "엔비디아가 영상 만들기 서버를 지금 열어 두지 않았습니다. 다시 열리면 이 단추가 그대로 작동합니다.",
   model_gone: "지금은 이 모델을 쓸 수 없습니다. 목록에서 내려갔을 수 있습니다.",
   rate_limited: "1분에 쓸 수 있는 횟수를 넘었습니다. 1분쯤 뒤에 다시 시도해 주세요.",
-  filtered: "엔비디아의 안전 필터가 이 그림을 막았습니다. 2026년 12월부터 평범한 그림도 모두 막힌다는 신고가 엔비디아 게시판에 이어지고 있어, 적은 내용 때문이 아닐 수 있습니다.",
+  filtered: "안전 필터가 이 그림을 막았습니다. 내용을 바꿔 보세요. 영화나 만화 주인공 이름은 빼고 생김새로 적는 편이 좋습니다.",
+  no_paint: "그림을 만드는 Cloudflare AI가 아직 연결되지 않았습니다. 관리자가 연결하면 만들 수 있습니다.",
+  day_limit: "오늘 만들 수 있는 그림을 다 썼습니다. 한국 시간 오전 9시에 다시 채워집니다.",
+  paint_failed: "Cloudflare AI가 그림을 만들지 못했습니다. 잠시 뒤에 다시 시도해 주세요.",
   refused: "엔비디아가 이 요청을 받지 않았습니다. 내용이나 그림을 바꿔 보세요.",
   pending: "시간이 너무 오래 걸려 멈췄습니다. 잠시 뒤에 다시 시도해 주세요.",
   no_text: "엔비디아가 빈 답을 보냈습니다. 다시 보내거나 다른 모델을 골라 보세요.",
@@ -272,14 +275,14 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
   const form = $("#lab-p-media form"), out = $(".lab-result", form), start = $(".lab-start", form);
   const pic = picker(form, (m) => { out.textContent = m; });
   const mode = () => $("input[name=lab-mode]:checked", form).value;
-  form.querySelectorAll("input[name=lab-mode]").forEach((r) => r.addEventListener("change", () => { start.hidden = mode() !== "video"; $("#lab-paint").hidden = mode() === "video"; }));
+  form.querySelectorAll("input[name=lab-mode]").forEach((r) => r.addEventListener("change", () => { start.hidden = mode() !== "video"; }));
   runner(form, async (signal) => {
     const prompt = $("textarea", form).value.trim(), video = mode() === "video";
     if (!prompt) { out.textContent = ERRORS.empty; return; }
     const t0 = Date.now(), tick = setInterval(() => { out.textContent = `만들고 있습니다. ${Math.round((Date.now() - t0) / 1000)}초 지났습니다.`; }, 1000);
     out.textContent = "만들고 있습니다.";
     try {
-      const j = await (await send({ action: "media", mode: mode(), shape: $("#lab-shape").value, model: $("#lab-paint").value, prompt, ...(video && pic.get() && { image: pic.get() }) }, signal)).json();
+      const j = await (await send({ action: "media", mode: mode(), shape: $("#lab-shape").value, prompt, ...(video && pic.get() && { image: pic.get() }) }, signal)).json();
       const b64 = video ? j.b64_video : j.b64_image;
       if (!b64) throw Object.assign(new Error(), { code: "upstream" });
       const type = video ? "video/mp4" : b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
@@ -289,6 +292,7 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
       const save = make("a", "lab-save", "내려받기"); save.href = url; save.download = video ? "axide-lab.mp4" : "axide-lab." + type.slice(6).replace("jpeg", "jpg");
       clearInterval(tick); out.replaceChildren(view, save);
       if (j.prompt && j.prompt !== prompt) out.append(make("p", "lab-sent", "영어로 옮겨 보낸 설명: " + j.prompt));
+      if (j.left != null) out.append(make("p", "lab-sent", `오늘 ${j.left}장 더 만들 수 있습니다.`));
     } catch (e) { clearInterval(tick); out.textContent = say(e); }
   });
 }

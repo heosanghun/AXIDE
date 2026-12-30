@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
     <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261230j">
-    <link rel="stylesheet" type="text/css" href="assets/css/lab.css?v=20261231j">
+    <link rel="stylesheet" type="text/css" href="assets/css/lab.css?v=20261231k">
 
     <!-- Favicon and Touch Icons  -->
     <link rel="shortcut icon" href="assets/images/logo/favicon.svg?v=20261105v99">
@@ -205,9 +205,9 @@
                         </form>
                     </div>
                     <div class="lab-panel" role="tabpanel" id="lab-p-media" aria-labelledby="lab-t-media" hidden>
-                        <p>그림은 두 모델 가운데 고르고, 영상은 cosmos3-nano 모델이 만듭니다. 한국어로 적으면 그림은 영어로 옮겨서 보냅니다. 장면을 자세히 적을수록 좋습니다. <strong>지금은 엔비디아 쪽 문제로 그림과 영상이 모두 만들어지지 않을 수 있습니다(2026년 12월 31일 확인).</strong></p>
+                        <p>그림은 Cloudflare의 flux-2-klein-4b 모델이 하루 45장까지 만듭니다. 한국어로 적으면 엔비디아 모델이 영어로 옮긴 뒤 보냅니다. 장면을 자세히 적을수록 좋습니다. 영상은 엔비디아가 서버를 닫아 두어 지금은 되지 않을 수 있습니다.</p>
                         <form>
-                            <div class="lab-row"><fieldset class="lab-seg" aria-label="만들 것"><label><input type="radio" name="lab-mode" value="image" checked>그림</label><label><input type="radio" name="lab-mode" value="video">영상(약 2초)</label></fieldset><select id="lab-paint" aria-label="그림 모델"><option value="flux.2-klein-4b">flux.2-klein-4b (빠름)</option><option value="flux-3-image-klein">flux-3-image-klein (최신, 비상업용)</option></select><select id="lab-shape" aria-label="화면 비율"><option value="16_9">가로 16:9</option><option value="1_1">정사각형</option><option value="9_16">세로 9:16</option></select></div>
+                            <div class="lab-row"><fieldset class="lab-seg" aria-label="만들 것"><label><input type="radio" name="lab-mode" value="image" checked>그림</label><label><input type="radio" name="lab-mode" value="video">영상(약 2초)</label></fieldset><select id="lab-shape" aria-label="화면 비율"><option value="16_9">가로 16:9</option><option value="1_1">정사각형</option><option value="9_16">세로 9:16</option></select></div>
                             <textarea aria-label="만들 장면" placeholder="공장 작업대에서 금속 부품을 집어 올리는 흰색 로봇 팔, 아침 햇살, 실제 사진처럼" maxlength="4000"></textarea>
                             <div class="lab-row"><button type="submit" class="lab-go">만들기</button><label class="lab-start" hidden><input type="file" accept="image/jpeg,image/png,image/webp"><span class="lab-sub">첫 장면 그림 붙이기</span></label><span class="lab-pic"></span></div>
                             <div class="lab-result" role="status"></div>
@@ -487,7 +487,7 @@
     <script src="assets/js/main.js?v=20261107v170"></script>
     <script src="assets/js/atelier.js?v=20261230g"></script>
     <script src="assets/js/axide-voice-ai.js?v=20261231a"></script>
-    <script type="module" src="assets/js/lab/page.js?v=20261231j"></script>
+    <script type="module" src="assets/js/lab/page.js?v=20261231k"></script>
 </body>
 
 </html>

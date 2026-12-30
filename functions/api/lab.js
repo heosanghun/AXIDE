@@ -4,12 +4,13 @@
  * Pages 비밀 변수 두 개가 모두 있어야 열린다.
  *   NVIDIA_API_KEY  build.nvidia.com 에서 받은 키 (nvapi-…). 브라우저로 내려보내지 않는다.
  *   LAB_PASSWORD    숫자판으로 누르는 번호. 숫자만 6~20자리.
+ * 그림은 Pages 에 "AI" 라는 이름의 Workers AI 연결이 있어야 만들어진다.
  * 입력과 답은 이 서버에 저장하거나 기록하지 않는다.
  */
 const BASE = "https://integrate.api.nvidia.com/v1";
-// 그림 모델. steps 를 비운 모델은 엔비디아 기본값을 쓴다
-const GENAI = "https://ai.api.nvidia.com/v1/genai/black-forest-labs/";
-const PAINT = { "flux.2-klein-4b": { steps: 4 }, "flux-3-image-klein": {} };
+// 그림 모델. 엔비디아의 그림 모델은 2026년 12월부터 평범한 그림도 모두 막아서 Cloudflare 것을 쓴다
+const PAINT = "@cf/black-forest-labs/flux-2-klein-4b";
+const PICTURES = 45; // 하루에 만드는 그림 수
 const COSMOS = "https://ai.api.nvidia.com/v1/cosmos/nvidia/cosmos3-nano";
 const COOKIE = "__Host-axide_lab";
 const HOURS = 8;
@@ -48,7 +49,7 @@ const fail = (code, status) => json({ error: code }, status);
 const clean = (v) => (typeof v === "string" ? v : "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, "").trim();
 // 엔비디아 키는 "nvapi-" + 64자다. 앞부분을 빼고 등록한 키는 여기서 붙여 준다
 const nvKey = (v) => clean(v).replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").replace(/^(?=[\w-]{64}$)(?!nvapi-)/, "nvapi-");
-const secrets = (env) => ({ NVIDIA_API_KEY: nvKey(env.NVIDIA_API_KEY), LAB_PASSWORD: clean(env.LAB_PASSWORD) });
+const secrets = (env) => ({ NVIDIA_API_KEY: nvKey(env.NVIDIA_API_KEY), LAB_PASSWORD: clean(env.LAB_PASSWORD), AI: env.AI });
 const ready = (env) => Boolean(env.NVIDIA_API_KEY && /^\d{6,20}$/.test(env.LAB_PASSWORD));
 
 // 번호는 짧으므로 서명에는 긴 API 키를 함께 섞는다. 번호나 키를 바꾸면 열려 있던 화면도 닫힌다
@@ -152,24 +153,31 @@ async function english(prompt, env, signal) {
   try { return (await translate({ from: "ko", to: "en", text: prompt }, env, signal)).text.slice(0, 2000); }
   catch (e) { if (signal.aborted) throw e; return prompt; }
 }
-async function picture(b, env, signal) {
-  const [width, height] = SIZES[b.shape] || SIZES["16_9"], name = Object.hasOwn(PAINT, b.model) ? b.model : "flux.2-klein-4b";
-  const prompt = await english(text(b.prompt, 2000), env, signal), ask = { prompt, width, height, ...PAINT[name] };
-  let r = await call(GENAI + name, ask, env, signal);
-  // 설명서와 실제 서버가 다르다(설명서의 mode 를 서버는 거절한다). 거절한 항목은 빼고, 크기는 정사각형으로 바꿔 다시 부른다
-  for (let i = 0; r.status === 422 && i < 4; i++) {
-    const why = String((await r.clone().json()).detail || ""), key = why.match(/"loc":\["body","(\w+)"/)?.[1];
-    if (!key || key === "prompt" || !(key in ask)) break;
-    if (/^(width|height)$/.test(key) && !why.includes("extra_forbidden") && ask[key] !== 1024) ask.width = ask.height = 1024;
-    else delete ask[key];
-    r = await call(GENAI + name, ask, env, signal);
+// 그림은 Cloudflare Workers AI 가 만든다. 하루 무료 사용량(10,000)으로 약 95장이라 그 전에 멈춘다.
+// 장수는 Cloudflare 지역마다 따로 세므로, 두 지역에서 써도 무료 사용량 안에 들도록 절반보다 적게 잡는다.
+async function picture(b, env, request) {
+  if (!env.AI) return fail("no_paint", 503);
+  const signal = request.signal, [width, height] = SIZES[b.shape] || SIZES["16_9"], wanted = text(b.prompt, 2000);
+  const store = globalThis.caches?.default, day = new Date().toISOString().slice(0, 10);
+  const slot = new Request(new URL(request.url).origin + "/__lab-pictures/" + day);
+  const used = Number(await (await store?.match(slot))?.text()) || 0;
+  if (used >= PICTURES) return fail("day_limit", 429);
+  await store?.put(slot, new Response(String(used + 1), { headers: { "Cache-Control": "max-age=86400" } }));
+  const prompt = await english(wanted, env, signal);
+  const form = new FormData();
+  for (const [k, v] of Object.entries({ prompt, width, height })) form.append(k, String(v));
+  const packed = new Response(form);
+  let out;
+  try {
+    out = await env.AI.run(PAINT, { multipart: { body: packed.body, contentType: packed.headers.get("content-type") } });
+  } catch (e) {
+    const why = String(e?.message || e).slice(0, 200);
+    if (/daily free allocation|neurons/i.test(why)) return fail("day_limit", 429);
+    if (/nsfw|flagged|safety|moderat/i.test(why)) return json({ error: "filtered", detail: "보낸 설명: " + prompt.slice(0, 300) }, 422);
+    return json({ error: "paint_failed", detail: why }, 424);
   }
-  if (!r.ok) return r;
-  const j = await r.json(), a = j.artifacts?.[0] || j.data?.[0] || j;
-  const b64 = [a.base64, a.b64_json, a.image, a.b64_image].find((v) => typeof v === "string" && v)?.replace(/^data:[^,]*,/, "");
-  if (a.finishReason === "CONTENT_FILTERED") return json({ error: "filtered", detail: "보낸 설명: " + prompt.slice(0, 300) }, 422);
-  if (!b64) return json({ error: "upstream", detail: String(a.finishReason || Object.keys(a).join(" ")).slice(0, 200) }, 424);
-  return json({ b64_image: b64, prompt });
+  if (typeof out?.image !== "string" || !out.image) return json({ error: "paint_failed", detail: "빈 답" }, 424);
+  return json({ b64_image: out.image, prompt, left: PICTURES - used - 1 });
 }
 function mediaBody(b) {
   const shape = SHAPES.includes(b.shape) ? b.shape : "16_9";
@@ -221,7 +229,7 @@ async function call(url, payload, env, signal) {
 export async function onRequestGet({ request, env: raw }) {
   const env = secrets(raw);
   const ok = ready(env);
-  return json({ ready: ok, open: ok && (await hasSession(request, env)) });
+  return json({ ready: ok, open: ok && (await hasSession(request, env)), pictures: Boolean(env.AI) });
 }
 
 export async function onRequestPost({ request, env: vars }) {
@@ -255,7 +263,7 @@ export async function onRequestPost({ request, env: vars }) {
         return json({ choices: [{ message: { content: t.text } }], by: t.by, why: t.why });
       }
       case "media": {
-        if (body.mode === "image") return await picture(body, env, request.signal);
+        if (body.mode === "image") return await picture(body, env, request);
         const r = await call(COSMOS, mediaBody(body), env, request.signal);
         // 2026-12-31: 설명서에는 있는 주소인데 404 를 준다
         return r.status === 424 && (await r.clone().json()).error === "model_gone" ? fail("video_off", 424) : r;
