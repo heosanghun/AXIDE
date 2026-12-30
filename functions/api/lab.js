@@ -7,6 +7,7 @@
  * 입력과 답은 이 서버에 저장하거나 기록하지 않는다.
  */
 const BASE = "https://integrate.api.nvidia.com/v1";
+const FLUX = "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b"; // 그림
 const COSMOS = "https://ai.api.nvidia.com/v1/cosmos/nvidia/cosmos3-nano";
 const COOKIE = "__Host-axide_lab";
 const HOURS = 8;
@@ -32,6 +33,7 @@ const CHAT = {
 const LANGS = ["en", "ko", "ja", "zh-cn", "zh-tw", "de", "fr", "es-es", "es-us", "it", "pt-br", "ru", "vi", "th", "id", "ar", "tr"];
 const LABELS = ["full_name", "email", "phone_number", "street_address", "city", "postal_code", "date_of_birth", "national_id_number", "passport_number", "card_number", "bank_account", "ip_address", "username", "password", "api_key"];
 const SHAPES = ["16_9", "1_1", "9_16"];
+const SIZES = { "16_9": [1344, 768], "1_1": [1024, 1024], "9_16": [768, 1344] };
 
 const enc = new TextEncoder();
 const json = (data, status = 200, extra = {}) =>
@@ -121,10 +123,21 @@ function translateBody(b) {
     temperature: 0, max_tokens: 4096, stream: false,
   };
 }
+async function picture(b, env, signal) {
+  const [width, height] = SIZES[b.shape] || SIZES["16_9"], prompt = text(b.prompt, 4000);
+  const ask = (w, h) => call(FLUX, { prompt, mode: "Image Generation", width: w, height: h, steps: 4 }, env, signal);
+  let r = await ask(width, height);
+  // 문서가 크기를 두고 서로 다르게 말한다. 거절하면 확실히 되는 정사각형으로 한 번 더 부른다
+  if (r.status === 422 && width !== height) r = await ask(1024, 1024);
+  if (!r.ok) return r;
+  const a = (await r.json()).artifacts?.[0];
+  if (a?.finishReason === "CONTENT_FILTERED") return fail("refused", 422);
+  if (!a?.base64) return json({ error: "upstream", detail: String(a?.finishReason || "") }, 424);
+  return json({ b64_image: a.base64 });
+}
 function mediaBody(b) {
   const shape = SHAPES.includes(b.shape) ? b.shape : "16_9";
   const prompt = text(b.prompt, 4000);
-  if (b.mode === "image") return { model_mode: "text2image", prompt, resolution: "720_" + shape };
   if (b.mode !== "video") throw fail("bad_mode", 400);
   const out = { model_mode: b.image ? "image2video" : "text2video", prompt, resolution: "480_" + shape, num_frames: 49, fps: 24 };
   if (b.image) out.input_reference = image(b.image);
@@ -139,7 +152,7 @@ async function upstreamError(r) {
   try {
     const t = (await r.text()).slice(0, 2000);
     try { const j = JSON.parse(t); detail = j.detail || j.error?.message || j.message || j.title || ""; } catch { detail = /<html/i.test(t) ? "" : t; }
-    detail = String(typeof detail === "string" ? detail : JSON.stringify(detail)).replace(/nvapi-[\w-]+/g, "").slice(0, 200);
+    detail = String(typeof detail === "string" ? detail : JSON.stringify(detail)).replace(/nvapi-[\w-]+/g, "").trim().slice(0, 200);
   } catch {}
   const [code, out] =
     status === 401 || status === 403 ? ["key_rejected", 424]
@@ -202,7 +215,12 @@ export async function onRequestPost({ request, env: vars }) {
         return json({ ok: true, ms: Date.now() - t0 });
       }
       case "translate": return await call(chat, translateBody(body), env, request.signal);
-      case "media": return await call(COSMOS, mediaBody(body), env, request.signal);
+      case "media": {
+        if (body.mode === "image") return await picture(body, env, request.signal);
+        const r = await call(COSMOS, mediaBody(body), env, request.signal);
+        // 2026-12-31: 설명서에는 있는 주소인데 404 를 준다
+        return r.status === 424 && (await r.clone().json()).error === "model_gone" ? fail("video_off", 424) : r;
+      }
       case "pii":
         return await call(chat, { model: "fastino/gliner2-pii", messages: [{ role: "user", content: text(body.text, 8000) }], labels: LABELS, threshold: 0.3, flat_ner: true }, env, request.signal);
       case "guard":

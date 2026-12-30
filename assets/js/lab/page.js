@@ -15,6 +15,7 @@ const ERRORS = {
   no_vision: "이 모델은 그림을 읽지 못합니다. 다른 모델을 고르거나 새 대화를 시작해 주세요.",
   bad_messages: "대화가 너무 길어졌습니다. 새 대화를 시작해 주세요.",
   key_rejected: "엔비디아가 API 키를 받아 주지 않습니다. 키가 맞는지 확인해 주세요.",
+  video_off: "엔비디아가 영상 만들기 서버를 지금 열어 두지 않았습니다. 다시 열리면 이 단추가 그대로 작동합니다. 그림은 만들 수 있습니다.",
   model_gone: "지금은 이 모델을 쓸 수 없습니다. 목록에서 내려갔을 수 있습니다.",
   rate_limited: "1분에 쓸 수 있는 횟수를 넘었습니다. 1분쯤 뒤에 다시 시도해 주세요.",
   refused: "엔비디아가 이 요청을 받지 않았습니다. 내용이나 그림을 바꿔 보세요.",
@@ -274,11 +275,11 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
       const j = await (await send({ action: "media", mode: mode(), shape: $("#lab-shape").value, prompt, ...(video && pic.get() && { image: pic.get() }) }, signal)).json();
       const b64 = video ? j.b64_video : j.b64_image;
       if (!b64) throw Object.assign(new Error(), { code: "upstream" });
-      const type = video ? "video/mp4" : "image/jpeg";
+      const type = video ? "video/mp4" : b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
       const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type }));
       const view = make(video ? "video" : "img"); view.src = url;
       if (video) { view.controls = view.loop = view.muted = view.playsInline = true; view.autoplay = true; } else view.alt = prompt;
-      const save = make("a", "lab-save", "내려받기"); save.href = url; save.download = video ? "axide-lab.mp4" : "axide-lab.jpg";
+      const save = make("a", "lab-save", "내려받기"); save.href = url; save.download = video ? "axide-lab.mp4" : "axide-lab." + type.slice(6).replace("jpeg", "jpg");
       clearInterval(tick); out.replaceChildren(view, save);
     } catch (e) { clearInterval(tick); out.textContent = say(e); }
   });
