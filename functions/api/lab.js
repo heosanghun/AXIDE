@@ -125,15 +125,22 @@ function translateBody(b) {
 }
 async function picture(b, env, signal) {
   const [width, height] = SIZES[b.shape] || SIZES["16_9"], prompt = text(b.prompt, 4000);
-  const ask = (w, h) => call(FLUX, { prompt, mode: "Image Generation", width: w, height: h, steps: 4 }, env, signal);
-  let r = await ask(width, height);
-  // 문서가 크기를 두고 서로 다르게 말한다. 거절하면 확실히 되는 정사각형으로 한 번 더 부른다
-  if (r.status === 422 && width !== height) r = await ask(1024, 1024);
+  const ask = { prompt, width, height, steps: 4 };
+  let r = await call(FLUX, ask, env, signal);
+  // 설명서와 실제 서버가 다르다(설명서의 mode 를 서버는 거절한다). 거절한 항목은 빼고, 크기는 정사각형으로 바꿔 다시 부른다
+  for (let i = 0; r.status === 422 && i < 4; i++) {
+    const why = String((await r.clone().json()).detail || ""), key = why.match(/"loc":\["body","(\w+)"/)?.[1];
+    if (!key || key === "prompt" || !(key in ask)) break;
+    if (/^(width|height)$/.test(key) && !why.includes("extra_forbidden") && ask[key] !== 1024) ask.width = ask.height = 1024;
+    else delete ask[key];
+    r = await call(FLUX, ask, env, signal);
+  }
   if (!r.ok) return r;
-  const a = (await r.json()).artifacts?.[0];
-  if (a?.finishReason === "CONTENT_FILTERED") return fail("refused", 422);
-  if (!a?.base64) return json({ error: "upstream", detail: String(a?.finishReason || "") }, 424);
-  return json({ b64_image: a.base64 });
+  const j = await r.json(), a = j.artifacts?.[0] || j.data?.[0] || j;
+  const b64 = [a.base64, a.b64_json, a.image, a.b64_image].find((v) => typeof v === "string" && v)?.replace(/^data:[^,]*,/, "");
+  if (a.finishReason === "CONTENT_FILTERED") return fail("refused", 422);
+  if (!b64) return json({ error: "upstream", detail: String(a.finishReason || Object.keys(a).join(" ")).slice(0, 200) }, 424);
+  return json({ b64_image: b64 });
 }
 function mediaBody(b) {
   const shape = SHAPES.includes(b.shape) ? b.shape : "16_9";
