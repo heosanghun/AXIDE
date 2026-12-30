@@ -18,7 +18,7 @@ const ERRORS = {
   video_off: "엔비디아가 영상 만들기 서버를 지금 열어 두지 않았습니다. 다시 열리면 이 단추가 그대로 작동합니다. 그림은 만들 수 있습니다.",
   model_gone: "지금은 이 모델을 쓸 수 없습니다. 목록에서 내려갔을 수 있습니다.",
   rate_limited: "1분에 쓸 수 있는 횟수를 넘었습니다. 1분쯤 뒤에 다시 시도해 주세요.",
-  filtered: "엔비디아의 안전 필터가 이 그림을 막았습니다. 문제없는 내용도 가끔 막힙니다. 장소, 색, 하는 일을 넣어 더 자세히 적어 보세요.",
+  filtered: "엔비디아의 안전 필터가 이 그림을 막았습니다. 영화나 만화 주인공 이름이 있으면 빼고 생김새로 적어 보세요. 문제없는 내용이 막히면 다른 그림 모델을 골라 보세요.",
   refused: "엔비디아가 이 요청을 받지 않았습니다. 내용이나 그림을 바꿔 보세요.",
   pending: "시간이 너무 오래 걸려 멈췄습니다. 잠시 뒤에 다시 시도해 주세요.",
   no_text: "엔비디아가 빈 답을 보냈습니다. 다시 보내거나 다른 모델을 골라 보세요.",
@@ -254,9 +254,15 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
     if (from.value === to.value) { out.textContent = "서로 다른 두 언어를 골라 주세요."; return; }
     out.textContent = "번역하고 있습니다.";
     try {
-      const step = async (a, b, t) => answer(await send({ action: "translate", from: a, to: b, text: t }, signal));
+      let note = "";
+      const step = async (a, b, t) => {
+        const j = await (await send({ action: "translate", from: a, to: b, text: t }, signal)).json();
+        if (j.why) note = `번역 전용 모델이 답하지 않아 ${j.by.split("/")[1]} 모델이 옮겼습니다. (${j.why})`;
+        return j.choices[0].message.content;
+      };
       const direct = from.value === "en" || to.value === "en";
       out.textContent = direct ? await step(from.value, to.value, txt) : await step("en", to.value, await step(from.value, "en", txt));
+      if (note) out.append(make("p", "lab-sent", note));
     } catch (e) { out.textContent = say(e); }
   });
 }
@@ -266,14 +272,14 @@ const answer = async (r) => (await r.json()).choices?.[0]?.message?.content ?? "
   const form = $("#lab-p-media form"), out = $(".lab-result", form), start = $(".lab-start", form);
   const pic = picker(form, (m) => { out.textContent = m; });
   const mode = () => $("input[name=lab-mode]:checked", form).value;
-  form.querySelectorAll("input[name=lab-mode]").forEach((r) => r.addEventListener("change", () => { start.hidden = mode() !== "video"; }));
+  form.querySelectorAll("input[name=lab-mode]").forEach((r) => r.addEventListener("change", () => { start.hidden = mode() !== "video"; $("#lab-paint").hidden = mode() === "video"; }));
   runner(form, async (signal) => {
     const prompt = $("textarea", form).value.trim(), video = mode() === "video";
     if (!prompt) { out.textContent = ERRORS.empty; return; }
     const t0 = Date.now(), tick = setInterval(() => { out.textContent = `만들고 있습니다. ${Math.round((Date.now() - t0) / 1000)}초 지났습니다.`; }, 1000);
     out.textContent = "만들고 있습니다.";
     try {
-      const j = await (await send({ action: "media", mode: mode(), shape: $("#lab-shape").value, prompt, ...(video && pic.get() && { image: pic.get() }) }, signal)).json();
+      const j = await (await send({ action: "media", mode: mode(), shape: $("#lab-shape").value, model: $("#lab-paint").value, prompt, ...(video && pic.get() && { image: pic.get() }) }, signal)).json();
       const b64 = video ? j.b64_video : j.b64_image;
       if (!b64) throw Object.assign(new Error(), { code: "upstream" });
       const type = video ? "video/mp4" : b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
