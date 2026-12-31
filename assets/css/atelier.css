@@ -379,10 +379,12 @@ html:root body #goTop .icon { color: var(--at-ink); }
 .at-msg__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; font-size: 14.5px; color: var(--at-ink-2); }
 #wrapper .at-msg__go { padding: 9px 16px; border-radius: 99px; background: var(--at-tone); color: var(--at-ink); font-weight: 550; letter-spacing: -0.02em; transition: background-color 0.25s, color 0.25s; }
 #wrapper .at-msg__go:hover { background: var(--at-iris); color: #fff; }
-@media (max-width: 767px) {
-  .at-log__list { height: calc(100svh - 430px); min-height: 240px; }
+@media (max-width: 1279px) {
   #wrapper > .at-hero.is-talking { padding-top: 84px; }
   .is-talking .at-hero__copy { display: none; }
+}
+@media (max-width: 767px) {
+  .at-log__list { height: calc(100svh - 430px); min-height: 240px; }
   .is-talking .at-prompt__meta:not(.at-prompt__try) > :not(.at-prompt__note) { display: none; }
   .at-msg { max-width: 96%; }
 }
