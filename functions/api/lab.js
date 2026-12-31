@@ -10,7 +10,7 @@
 const BASE = "https://integrate.api.nvidia.com/v1";
 // 그림 모델. 엔비디아의 그림 모델은 2026년 12월부터 평범한 그림도 모두 막아서 Cloudflare 것을 쓴다
 const PAINT = "@cf/black-forest-labs/flux-2-klein-4b";
-const PICTURES = 45; // 하루에 만드는 그림 수
+const PICTURES = 15; // 하루에 만드는 그림 수. 첫 화면의 공개 그림(25장)과 무료 사용량을 나눠 쓴다
 const COSMOS = "https://ai.api.nvidia.com/v1/cosmos/nvidia/cosmos3-nano";
 const COOKIE = "__Host-axide_lab";
 const HOURS = 8;
@@ -153,7 +153,7 @@ async function english(prompt, env, signal) {
   try { return (await translate({ from: "ko", to: "en", text: prompt }, env, signal)).text.slice(0, 2000); }
   catch (e) { if (signal.aborted) throw e; return prompt; }
 }
-// 그림은 Cloudflare Workers AI 가 만든다. 하루 무료 사용량(10,000)으로 약 95장이라 그 전에 멈춘다.
+// 그림은 Cloudflare Workers AI 가 만든다. 하루 무료 사용량(10,000)으로 약 95장이고 첫 화면 채팅과 나눠 쓴다.
 // 장수는 Cloudflare 지역마다 따로 세므로, 두 지역에서 써도 무료 사용량 안에 들도록 절반보다 적게 잡는다.
 async function picture(b, env, request) {
   if (!env.AI) return fail("no_paint", 503);
