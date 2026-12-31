@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="assets/css/slick.theme.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
-    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261231d">
+    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261231e">
     <link rel="stylesheet" type="text/css" href="assets/css/rsi.css?v=20261229e">
 
     <!-- Favicon and Touch Icons  -->
@@ -148,33 +148,26 @@
             </div>
             <form class="at-prompt axide-no-i18n" id="ask" action="cogni-studio-demo.html" method="get" autocomplete="off">
                 <div class="at-log" hidden>
-                    <div class="at-log__head">
-                        <span class="at-log__dot" aria-hidden="true"></span>
-                        <strong data-w="sub">AXIDE AI 안내원</strong>
-                        <button type="button" class="at-log__new" data-w="fresh">새 대화</button>
+                    <div class="at-log__tools">
+                        <button type="button" class="at-orb at-log__new" data-l="fresh">
+                            <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="at-orb__track" cx="22" cy="22" r="20.500"/><circle class="at-orb__ring" cx="22" cy="22" r="20.500" pathLength="100"/><path class="at-orb__glyph" d="M23 15.500h-5.500a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V21M20.500 23.500l.6-2.900 7-7a1.600 1.600 0 0 1 2.300 2.300l-7 7z"/></svg>
+                        </button>
+                        <button type="button" class="at-orb at-orb--x at-log__close" data-l="close">
+                            <svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="at-orb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a35e8"/><stop offset="0.55" stop-color="#2f9bff"/><stop offset="1" stop-color="#57e6b8"/></linearGradient></defs><circle class="at-orb__track" cx="22" cy="22" r="20.500"/><circle class="at-orb__ring" cx="22" cy="22" r="20.500" pathLength="100"/><path class="at-orb__glyph" d="M16 16l12 12M28 16 16 28"/></svg>
+                        </button>
                     </div>
                     <div class="at-log__list" role="log" aria-live="polite" tabindex="0"></div>
                 </div>
-                <div class="at-modes">
-                    <button type="button" value="chat" aria-pressed="true" data-w="chat">질문하기</button>
-                    <button type="button" value="picture" aria-pressed="false" data-w="picture">그림 만들기</button>
+                <div class="at-ask">
+                    <textarea name="q" rows="1" maxlength="500" aria-label="AI에게 질문하기" placeholder="무엇이든 물어보세요"></textarea>
+                    <div class="at-ask__bar">
+                        <button type="button" class="at-ask__pic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="3.500"/><circle cx="9" cy="10" r="1.600"/><path d="m4.500 17 4.200-3.700a1.500 1.500 0 0 1 2 0l2.300 2.100 2.400-2.300a1.500 1.500 0 0 1 2.100 0l2.700 2.600"/></svg><span data-w="picture">그림 만들기</span></button>
+                        <span class="at-ask__hint" data-w="hint">도면·개인정보는 적지 마세요</span>
+                        <button type="submit" class="at-ask__send" data-l="send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.500M6 11.300l6-6 6 6"/></svg></button>
+                    </div>
                 </div>
-                <div class="at-prompt__row">
-                    <input type="text" name="q" aria-label="AI에게 질문하기" placeholder="무엇이든 물어보세요. 예: 방산 부품 여권이 뭐예요?">
-                    <button type="submit" class="at-prompt__send">보내기</button>
-                </div>
-                <div class="at-prompt__meta at-prompt__try">
-                    <button type="button" data-try="chat" data-w="try1">부품 여권이 뭐예요?</button>
-                    <button type="button" data-try="chat" data-w="try2">도입 비용이 궁금해요</button>
-                    <button type="button" data-try="picture" data-w="try3">그림: 부품을 깎는 5축 가공기</button>
-                </div>
-                <div class="at-prompt__meta">
-                    <span data-w="samples">가공 스튜디오 공개 도면:</span>
-                    <a href="cogni-studio-demo.html?sample=bracket&amp;run=1" data-w="s1">정밀 L-브래킷</a>
-                    <a href="cogni-studio-demo.html?sample=flange&amp;run=1" data-w="s2">카운터보어 플랜지</a>
-                    <a href="cogni-studio-demo.html?sample=pocket&amp;run=1" data-w="s3">AL7075 포켓 플레이트</a>
-                    <span class="at-prompt__note" data-w="note">AI가 만든 답이라 틀릴 수 있습니다. 적은 내용은 Cloudflare나 구글의 AI로 보내지니 도면 내용과 개인정보는 적지 마세요.</span>
-                </div>
+                <button type="button" class="at-ask__back" data-w="back" hidden>이전 대화 이어 보기</button>
+                <p class="at-ask__note" data-w="note">AI가 만든 답이라 틀릴 수 있습니다. 적은 내용은 Cloudflare나 구글의 AI로 보내집니다.</p>
             </form>
         </section>
         <!-- /Hero Banner -->
@@ -2028,7 +2021,7 @@
     })();
     </script>
     <script src="assets/js/atelier.js?v=20261230g"></script>
-    <script src="assets/js/home-chat.js?v=20261231a"></script>
+    <script src="assets/js/home-chat.js?v=20261231b"></script>
     <script src="assets/js/axide-voice-ai.js?v=20261231c"></script>
     <script type="module" src="assets/js/rsi/page.js?v=20261230g"></script>
 

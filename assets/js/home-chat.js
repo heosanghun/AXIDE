@@ -4,16 +4,14 @@
   var form = document.getElementById("ask");
   if (!form || !window.fetch) return;
   var hero = form.closest(".at-hero"), log = form.querySelector(".at-log"), list = form.querySelector(".at-log__list");
-  var input = form.querySelector("input[name=q]"), send = form.querySelector(".at-prompt__send"), modes = form.querySelectorAll(".at-modes button");
+  var input = form.querySelector("textarea"), send = form.querySelector(".at-ask__send"), pic = form.querySelector(".at-ask__pic"), back = form.querySelector(".at-ask__back");
   var mode = "chat", busy = false, history = [], stop = null, urls = [];
 
   var WORDS = {
     ko: {
-      chat: "질문하기", picture: "그림 만들기", send: "보내기", paint: "만들기", fresh: "새 대화", sub: "AXIDE AI 안내원",
-      askHint: "무엇이든 물어보세요. 예: 방산 부품 여권이 뭐예요?", drawHint: "그림을 설명해 주세요. 예: 밝은 공장에서 부품을 재는 파란 로봇 팔",
-      label: "AI에게 질문하기", drawLabel: "만들 그림 설명", note: "AI가 만든 답이라 틀릴 수 있습니다. 적은 내용은 Cloudflare나 구글의 AI로 보내지니 도면 내용과 개인정보는 적지 마세요.",
-      try1: "부품 여권이 뭐예요?", try2: "도입 비용이 궁금해요", try3: "그림: 부품을 깎는 5축 가공기", samples: "가공 스튜디오 공개 도면:",
-      s1: "정밀 L-브래킷", s2: "카운터보어 플랜지", s3: "AL7075 포켓 플레이트",
+      picture: "그림 만들기", send: "보내기", fresh: "새 대화", close: "대화창 닫기", back: "이전 대화 이어 보기", hint: "도면·개인정보는 적지 마세요",
+      askHint: "무엇이든 물어보세요", drawHint: "어떤 그림을 만들까요?", label: "AI에게 질문하기", drawLabel: "만들 그림 설명",
+      note: "AI가 만든 답이라 틀릴 수 있습니다. 적은 내용은 Cloudflare나 구글의 AI로 보내집니다.",
       thinking: "답을 쓰고 있습니다", painting: "그림을 그리고 있습니다. 10초쯤 걸립니다", save: "내려받기", left: function (n) { return n > 0 ? "오늘 " + n + "장 더 만들 수 있습니다" : "오늘 만들 수 있는 그림을 다 만들었습니다"; },
       studio: "가공 스튜디오에서 실행", me: "나",
       err: {
@@ -23,11 +21,9 @@
       },
     },
     en: {
-      chat: "Ask", picture: "Make a picture", send: "Send", paint: "Create", fresh: "New chat", sub: "AXIDE AI guide",
-      askHint: "Ask anything, e.g. What is a part passport?", drawHint: "Describe a picture, e.g. a blue robot arm measuring a part in a bright factory",
-      label: "Ask the AI", drawLabel: "Describe the picture", note: "AI answers can be wrong. What you type is sent to Cloudflare or Google AI, so please leave out drawings and personal data.",
-      try1: "What is a part passport?", try2: "How much does it cost?", try3: "Picture: a 5-axis mill cutting a part", samples: "Public drawings in the CAM studio:",
-      s1: "Precision L-bracket", s2: "Counterbored flange", s3: "AL7075 pocket plate",
+      picture: "Make a picture", send: "Send", fresh: "New chat", close: "Close chat", back: "Back to the chat", hint: "Leave out drawings and personal data",
+      askHint: "Ask anything", drawHint: "What should I draw?", label: "Ask the AI", drawLabel: "Describe the picture",
+      note: "AI answers can be wrong. What you type is sent to Cloudflare or Google AI.",
       thinking: "Writing an answer", painting: "Drawing. This takes about 10 seconds", save: "Download", left: function (n) { return n > 0 ? n + " more today" : "That was your last picture for today"; },
       studio: "Run it in the CAM studio", me: "You",
       err: {
@@ -52,16 +48,23 @@
     form.querySelectorAll("[data-w]").forEach(function (e) { e.textContent = t[e.getAttribute("data-w")]; });
     input.placeholder = mode === "chat" ? t.askHint : t.drawHint;
     input.setAttribute("aria-label", mode === "chat" ? t.label : t.drawLabel);
-    send.textContent = mode === "chat" ? t.send : t.paint;
+    form.querySelectorAll("[data-l]").forEach(function (e) { e.title = t[e.getAttribute("data-l")]; e.setAttribute("aria-label", e.title); });
   }
   function setMode(m) {
     mode = m;
-    modes.forEach(function (b) { b.setAttribute("aria-pressed", String(b.value === m)); });
+    pic.setAttribute("aria-pressed", String(m === "picture"));
     words();
   }
+  // 글이 길어지면 입력칸도 함께 늘어난다
+  function grow() {
+    input.style.height = "";
+    var h = input.value ? Math.min(input.scrollHeight, 168) : 48;
+    input.style.height = Math.max(h, 48) + "px";
+    input.style.overflowY = h >= 168 ? "auto" : "hidden";
+  }
   function down(row) {
-    var top = row.offsetTop - list.offsetTop - 12;
-    list.scrollTop = row.offsetHeight > list.clientHeight ? top : list.scrollHeight;
+    var top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 84;
+    list.scrollTop = row.offsetHeight > list.clientHeight - 100 ? top : list.scrollHeight;
   }
   function add(who, text) {
     var row = el("div", "at-msg at-msg--" + who);
@@ -74,13 +77,22 @@
     if (!log.hidden) return;
     log.hidden = false;
     hero.classList.add("is-talking");
-    requestAnimationFrame(function () { form.scrollIntoView({ block: "end", behavior: "instant" }); });
+    window.scrollTo({ top: hero.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+    list.scrollTop = list.scrollHeight;
+  }
+  // 닫아도 대화는 남아 있어서 "이전 대화 이어 보기"로 돌아올 수 있다
+  function closeLog() {
+    log.hidden = true;
+    hero.classList.remove("is-talking");
+    back.hidden = !list.children.length;
+    grow();
+    input.focus({ preventScroll: true });
   }
   function reset() {
     if (stop) stop.abort();
-    history = []; list.textContent = ""; log.hidden = true; hero.classList.remove("is-talking");
+    history = []; list.textContent = "";
     urls.splice(0).forEach(URL.revokeObjectURL);
-    input.value = ""; input.focus();
+    input.value = ""; setMode("chat"); closeLog();
   }
   function link(box, href, text) {
     var a = el("a", "at-msg__go", text); a.href = href; box.appendChild(a);
@@ -99,7 +111,7 @@
   }
   function run(q, drawing) {
     if (busy || !q) return;
-    busy = true; send.disabled = true; input.value = "";
+    busy = true; send.disabled = true; input.value = ""; grow();
     openLog();
     var mine = list, asked = add("me", q), row = add("ai"), wait = el("p", "at-msg__wait", drawing ? w().painting : w().thinking);
     row.appendChild(wait); down(row);
@@ -131,7 +143,7 @@
       if (!drawing) history.pop();
       row.classList.add("is-error");
       row.appendChild(el("p", "", w().err[e] || w().err.busy));
-      if (!input.value) input.value = q;
+      if (!input.value) { input.value = q; grow(); }
       down(row);
     }).finally(function () {
       busy = false; send.disabled = false; stop = null;
@@ -145,16 +157,19 @@
     if (!q) { input.focus(); return; }
     run(q, mode === "picture" || /(그려|그림).{0,6}(줘|주세요|달라|만들)|\bdraw\b|picture of/i.test(q));
   });
-  modes.forEach(function (b) { b.addEventListener("click", function () { setMode(b.value); input.focus(); }); });
-  form.querySelectorAll("[data-try]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var draw = b.getAttribute("data-try") === "picture", q = b.textContent.replace(/^(그림|Picture):\s*/, "");
-      setMode(draw ? "picture" : "chat"); run(q, draw);
-    });
+  pic.addEventListener("click", function () { setMode(mode === "picture" ? "chat" : "picture"); input.focus(); });
+  input.addEventListener("input", grow);
+  // Enter 로 보내고 Shift+Enter 로 줄을 바꾼다. 한글을 조합하는 중의 Enter 는 보내지 않는다
+  input.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault(); form.requestSubmit();
   });
+  form.querySelector(".at-ask").addEventListener("click", function (e) { if (!e.target.closest("button")) input.focus(); });
+  form.addEventListener("keydown", function (e) { if (e.key === "Escape" && !log.hidden && !e.isComposing) closeLog(); });
   form.querySelector(".at-log__new").addEventListener("click", reset);
+  form.querySelector(".at-log__close").addEventListener("click", closeLog);
+  back.addEventListener("click", function () { openLog(); input.focus({ preventScroll: true }); });
   ["wheel", "touchmove"].forEach(function (n) { list.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
   new MutationObserver(words).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-  input.maxLength = 500;
   setMode("chat");
 })();
