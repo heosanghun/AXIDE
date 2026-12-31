@@ -549,8 +549,8 @@
     }
     if (/금융\s*투자|트레이딩|자동\s*매매|(금융|투자).*(페이지|이동|보여|안내|메뉴)/.test(lower)) {
       return {
-        reply: "금융투자 AI의 판단을 한 줄씩 봉인하고, 나중에 증명하는 방법을 담은 금융투자·트레이딩 페이지로 안내해 드리겠습니다.",
-        action: { type: "navigate", target: "finance.html" }
+        reply: "이 홈페이지는 정밀가공과 방산을 다룹니다. 금융투자·트레이딩은 별도 사이트에서 소개하며, 화면 맨 아래 링크에서 보실 수 있습니다.",
+        action: { type: "scroll", target: ".footer-bottom" }
       };
     }
     if (/부품\s*여권|파트\s*패스포트|필드\s*볼트|하드웨어\s*상세|동글|솔루션\s*상세/.test(lower)) {
@@ -582,8 +582,7 @@
     }
     if (/실증\s*사례|실증사례|도입\s*사례|레퍼런스|로드맵|5단계|오단계|로보티즈/.test(lower)) {
       return {
-        clipKey: "nav_work",
-        reply: "아주산업 1호 정식 공급계약부터 부품 여권 파일럿, 금융권 감사 실증, 그리고 5단계 피지컬 AI 로드맵이 수록된 실증사례 페이지로 안내해 드리겠습니다.",
+        reply: "아주산업 1호 정식 공급계약부터 부품 여권 파일럿, 그리고 5단계 피지컬 AI 로드맵이 수록된 실증사례 페이지로 안내해 드리겠습니다.",
         action: { type: "navigate", target: "work.html" }
       };
     }
@@ -615,11 +614,10 @@
         action: { type: "navigate", target: "blog-standard.html" }
       };
     }
-    if (/바이오|무질서\s*단백질|idp|idt|네이처|nature|에일리|알렉스|브론스타인|간암|간섬유화|사이언티스트|co-scientist|세포\s*시뮬레이션|신물질|equiphase/.test(lower)) {
+    if (/바이오|무질서\s*단백질|idp|idt|네이처|nature|간암|간섬유화|co-scientist|세포\s*시뮬레이션|신물질|equiphase/.test(lower)) {
       return {
-        clipKey: "nav_bio",
-        reply: "네이처 바이오테크놀로지 등재 연구진 및 국가과학자 김** 특훈교수 연구진과 교신 중인 무질서 단백질 다중 평형 연구와, 폐쇄망 신물질 AI 연구 테마관으로 안내해 드리겠습니다.",
-        action: { type: "navigate", target: "bio-research.html" }
+        reply: "이 홈페이지는 정밀가공과 방산을 다룹니다. 바이오·신물질 연구는 별도 사이트에서 소개하며, 화면 맨 아래 링크에서 보실 수 있습니다.",
+        action: { type: "scroll", target: ".footer-bottom" }
       };
     }
     if (/문의\s*페이지|도입\s*문의|상담\s*페이지|오시는\s*길|지도\s*보여/.test(lower)) {
@@ -694,10 +692,9 @@
         }
       };
     }
-    if (/팀|임원|리더십|안수진|su\s*jin\s*an|뇌기반|황영배|바이오 전문가|신물질 전문가/.test(lower)) {
+    if (/팀|임원|리더십|안수진|su\s*jin\s*an|뇌기반|황영배/.test(lower)) {
       return {
-        clipKey: "team",
-        reply: "허상훈 대표와 KAIST 뇌기반AI 안수진 박사(CTO, Dr. Su Jin An), 충북대학교 지능로봇공학과 황영배 교수, 그리고 바이오 AI 및 차세대 신물질 전문가로 구성된 리더십 섹션으로 안내해 드리겠습니다.",
+        reply: "허상훈 대표와 KAIST 뇌기반AI 안수진 박사(CTO, Dr. Su Jin An), 충북대학교 지능로봇공학과 황영배 교수로 구성된 리더십 섹션으로 안내해 드리겠습니다.",
         action: {
           type: document.querySelector(".section-team") ? "scroll" : "navigate",
           target: document.querySelector(".section-team") ? ".section-team" : "about.html"
@@ -878,9 +875,9 @@
 
     // 3. Intelligent Contextual Fallback Response (with Studio-Grade Female Announcer Audio)
     const fallbackReply =
-      "말씀하신 주제는 액사이드의 Cogni-OS 및 방산 부품 여권 아키텍처와 밀접하게 연결되어 있습니다. 상단 메뉴 버튼을 선택하시거나 아키텍처, 부품 여권, 바이오 연구, 요금제 등 원하시는 키워드를 말씀해 주시면 즉시 브리핑해 드리겠습니다.";
+      "말씀하신 주제는 액사이드의 Cogni-OS 및 방산 부품 여권 아키텍처와 밀접하게 연결되어 있습니다. 상단 메뉴 버튼을 선택하시거나 아키텍처, 부품 여권, 정밀가공, 요금제 등 원하시는 키워드를 말씀해 주시면 즉시 브리핑해 드리겠습니다.";
     appendMessage("ai", fallbackReply);
-    speakFemaleVoice(fallbackReply, null, "fallback");
+    speakFemaleVoice(fallbackReply);
   }
 
   /* --------------------------------------------------------------------------
@@ -2094,13 +2091,13 @@
             </svg>
             <span>창업 스토리</span>
           </button>
-          <button type="button" class="sims-action-tile" data-cmd="바이오 신물질 연구 페이지로 이동해줘">
+          <button type="button" class="sims-action-tile" data-cmd="정밀가공 방산 페이지로 이동해줘">
             <svg viewBox="0 0 24 24" fill="none">
               <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.7"/>
               <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
               <path d="M12 3V7M12 17V21M3 12H7M17 12H21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
             </svg>
-            <span>바이오·신물질</span>
+            <span>정밀가공·방산</span>
           </button>
           <button type="button" class="sims-action-tile" data-cmd="솔루션 페이지로 이동해줘">
             <svg viewBox="0 0 24 24" fill="none">
@@ -2556,9 +2553,9 @@
                 <span class="axide-ql-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
                 <span class="axide-ql-txt">L0~L5 아키텍처 도면</span>
               </a>
-              <a href="bio-research.html" class="axide-quick-link">
-                <span class="axide-ql-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"></path><path d="M14 9.3V1.99"></path><path d="M8.5 2h7"></path><path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path></svg></span>
-                <span class="axide-ql-txt">Nature Biotech 연구</span>
+              <a href="machining.html" class="axide-quick-link">
+                <span class="axide-ql-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.6l8.2 4.7v9.4L12 21.4l-8.2-4.7V7.3z"></path><circle cx="12" cy="12" r="4"></circle></svg></span>
+                <span class="axide-ql-txt">정밀가공·방산 보기</span>
               </a>
               <a href="story.html" class="axide-quick-link">
                 <span class="axide-ql-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>

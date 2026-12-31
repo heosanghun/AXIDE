@@ -505,10 +505,8 @@ html body #wrapper > #contact.flat-spacing:has(.contact-image) { padding: 0 !imp
 /* 지도 칸이 캡처 비율(1528:838)보다 납작해지지 않게 */
 .at-map__view::before { content: ""; display: block; padding-top: 54.85%; }
 
-/* ---------- 3대 분야 메뉴: 정밀가공·방산 / 바이오·신물질 / 금융투자 ---------- */
+/* ---------- 분야 메뉴: 정밀가공·방산 ---------- */
 li[data-area="1"] { --at-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.6l8.2 4.7v9.4L12 21.4l-8.2-4.7V7.3z'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E"); }
-li[data-area="2"] { --at-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7' cy='8' r='3.6'/%3E%3Ccircle cx='18' cy='5.6' r='2.3'/%3E%3Ccircle cx='15.4' cy='17.6' r='3.1'/%3E%3Cpath d='M10.5 7.2l5.2-1.1M9.2 10.9l4.3 4.3M17.5 7.9l-1.4 6.7'/%3E%3C/svg%3E"); }
-li[data-area="3"] { --at-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3v17.5H21M7.5 15.2l4.2-4.8 3.4 2.8L20.4 6M16.2 6h4.2v4.2'/%3E%3C/svg%3E"); }
 html:root .tf-header.header1 .at-area > .item-link::before { content: ""; display: inline-block; position: static; flex: none; width: 20px; height: 20px; margin: 0 10px 0 -1px; vertical-align: -6.5px; background: currentColor; -webkit-mask: var(--at-ico) center / contain no-repeat; mask: var(--at-ico) center / contain no-repeat; transform: none; opacity: 1; }
 html:root .tf-header.header1 .at-sub2 { margin: 0; padding: 0; list-style: none; }
 .nav-ul-mb li[data-area] > .item .mb-menu-link .text::before { content: ""; display: inline-block; width: 0.86em; height: 0.86em; margin-right: 0.42em; vertical-align: -0.09em; background: #a9b2ff; -webkit-mask: var(--at-ico) center / contain no-repeat; mask: var(--at-ico) center / contain no-repeat; }
@@ -517,8 +515,6 @@ html:root .tf-header.header1 .at-sub2 { margin: 0; padding: 0; list-style: none;
 .offcanvas-menu .canvas_center { justify-content: flex-start; }
 .offcanvas-menu .nav-ul-mb { margin: auto 0; }
 @media (min-width: 1280px) {
-  .tf-header.header1 .nav-menu-main > .at-area[data-area="1"] { margin-top: clamp(8px, 1.8vh, 18px); }
-  .tf-header.header1 .nav-menu-main > .at-area[data-area="3"] { margin-bottom: clamp(8px, 1.8vh, 18px); }
   .tf-header.header1 .at-open > .sub-menu:has(.at-sub2) { max-height: 760px; }
   .tf-header.header1 .sub-menu > .has-child { position: relative; }
   .tf-header.header1 .sub-menu > .has-child::after { display: none !important; }
