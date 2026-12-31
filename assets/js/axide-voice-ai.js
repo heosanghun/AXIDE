@@ -450,7 +450,9 @@
       const resp = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: cleanText })
+        body: JSON.stringify({ text: cleanText }),
+        // 목소리 서버가 멈추면 기기 기본 목소리로 넘어간다
+        signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined
       });
       if (resp.ok) {
         const data = await resp.json();
