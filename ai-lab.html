@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="assets/css/slick.theme.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
-    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261231b">
+    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261231c">
     <link rel="stylesheet" type="text/css" href="assets/css/lab.css?v=20261231k">
 
     <!-- Favicon and Touch Icons  -->
@@ -126,9 +126,6 @@
                         <li class="menu-item">
                             <a href="contact.html" class="item-link link1">도입문의</a>
                         </li>
-                        <li class="menu-item">
-                            <a href="ai-lab.html" class="item-link link1 active">AI 시험실(내부용)</a>
-                        </li>
                     </ul>
                 </div>
                 <a href="#" class="tf-btn style-1 open-mb-menu mobile-menu d-lg-none d-flex">
@@ -185,7 +182,7 @@
                         </form>
                     </div>
                     <div class="lab-panel" role="tabpanel" id="lab-p-media" aria-labelledby="lab-t-media" hidden>
-                        <p>그림은 Cloudflare의 flux-2-klein-4b 모델이 하루 45장까지 만듭니다. 한국어로 적으면 엔비디아 모델이 영어로 옮긴 뒤 보냅니다. 장면을 자세히 적을수록 좋습니다. 영상은 엔비디아가 서버를 닫아 두어 지금은 되지 않을 수 있습니다.</p>
+                        <p>그림은 Cloudflare의 flux-2-klein-4b 모델이 하루 15장까지 만듭니다. 한국어로 적으면 엔비디아 모델이 영어로 옮긴 뒤 보냅니다. 장면을 자세히 적을수록 좋습니다. 영상은 엔비디아가 서버를 닫아 두어 지금은 되지 않을 수 있습니다.</p>
                         <form>
                             <div class="lab-row"><fieldset class="lab-seg" aria-label="만들 것"><label><input type="radio" name="lab-mode" value="image" checked>그림</label><label><input type="radio" name="lab-mode" value="video">영상(약 2초)</label></fieldset><select id="lab-shape" aria-label="화면 비율"><option value="16_9">가로 16:9</option><option value="1_1">정사각형</option><option value="9_16">세로 9:16</option></select></div>
                             <textarea aria-label="만들 장면" placeholder="공장 작업대에서 금속 부품을 집어 올리는 흰색 로봇 팔, 아침 햇살, 실제 사진처럼" maxlength="4000"></textarea>
@@ -378,11 +375,6 @@
                             <li>
                                 <div class="item">
                                     <a href="contact.html" class="mb-menu-link text-display-1"><span class="text">도입문의</span></a>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="item">
-                                    <a href="ai-lab.html" class="mb-menu-link text-display-1"><span class="text">AI 시험실(내부용)</span></a>
                                 </div>
                             </li>
                         </ul>

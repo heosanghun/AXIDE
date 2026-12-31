@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="assets/css/slick.theme.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link rel="stylesheet" type="text/css" href="assets/css/styles.css?v=20261107v170">
-    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261231b">
+    <link rel="stylesheet" type="text/css" href="assets/css/atelier.css?v=20261231c">
     <link rel="stylesheet" type="text/css" href="assets/css/rsi.css?v=20261229e">
 
     <!-- Favicon and Touch Icons  -->
@@ -127,9 +127,6 @@
                         <li class="menu-item">
                             <a href="contact.html" class="item-link link1">도입문의</a>
                         </li>
-                        <li class="menu-item">
-                            <a href="ai-lab.html" class="item-link link1">AI 시험실(내부용)</a>
-                        </li>
                     </ul>
                 </div>
                 <a href="#" class="tf-btn style-1 open-mb-menu mobile-menu d-lg-none d-flex">
@@ -142,25 +139,41 @@
         <!-- Hero -->
         <section class="section-hero at-hero">
             <div class="at-hero__copy">
-                <h1>도면은 공장 안에,<br>부품은 여권과 함께</h1>
+                <h1>도면은 공장 안에, <br> 부품은 여권과 함께</h1>
                 <p class="at-hero__lede">AXIDE(법인 설립 준비 중)가 만드는 폐쇄망 소버린 AI 운영체계, Cogni-OS입니다.</p>
                 <div class="at-btns">
                     <a href="service-single.html" class="tf-btn">방산 부품 여권 &amp; 하드웨어 보기</a>
                     <a href="#pricing" class="tf-btn-2">도입 비용 및 구독 플랜</a>
                 </div>
             </div>
-            <form class="at-prompt" action="cogni-studio-demo.html" method="get">
-                <input type="hidden" name="sample" value="flange">
-                <input type="hidden" name="run" value="1">
+            <form class="at-prompt axide-no-i18n" id="ask" action="cogni-studio-demo.html" method="get" autocomplete="off">
+                <div class="at-log" hidden>
+                    <div class="at-log__head">
+                        <span class="at-log__dot" aria-hidden="true"></span>
+                        <strong data-w="sub">AXIDE AI 안내원</strong>
+                        <button type="button" class="at-log__new" data-w="fresh">새 대화</button>
+                    </div>
+                    <div class="at-log__list" role="log" aria-live="polite" tabindex="0"></div>
+                </div>
+                <div class="at-modes">
+                    <button type="button" value="chat" aria-pressed="true" data-w="chat">질문하기</button>
+                    <button type="button" value="picture" aria-pressed="false" data-w="picture">그림 만들기</button>
+                </div>
                 <div class="at-prompt__row">
-                    <input type="text" name="q" aria-label="가공 스튜디오 작업 지시" placeholder="예: 플랜지 중심 구멍을 36으로 바꾸고 G코드 보여 줘">
-                    <button type="submit">스튜디오 실행</button>
+                    <input type="text" name="q" aria-label="AI에게 질문하기" placeholder="무엇이든 물어보세요. 예: 방산 부품 여권이 뭐예요?">
+                    <button type="submit" class="at-prompt__send">보내기</button>
+                </div>
+                <div class="at-prompt__meta at-prompt__try">
+                    <button type="button" data-try="chat" data-w="try1">부품 여권이 뭐예요?</button>
+                    <button type="button" data-try="chat" data-w="try2">도입 비용이 궁금해요</button>
+                    <button type="button" data-try="picture" data-w="try3">그림: 부품을 깎는 5축 가공기</button>
                 </div>
                 <div class="at-prompt__meta">
-                    <span>도면을 넣으면 3D 검증부터 CNC G-code까지 산출됩니다. 공개 샘플 도면:</span>
-                    <a href="cogni-studio-demo.html?sample=bracket&amp;run=1">정밀 L-브래킷</a>
-                    <a href="cogni-studio-demo.html?sample=flange&amp;run=1">카운터보어 플랜지</a>
-                    <a href="cogni-studio-demo.html?sample=pocket&amp;run=1">AL7075 포켓 플레이트</a>
+                    <span data-w="samples">가공 스튜디오 공개 도면:</span>
+                    <a href="cogni-studio-demo.html?sample=bracket&amp;run=1" data-w="s1">정밀 L-브래킷</a>
+                    <a href="cogni-studio-demo.html?sample=flange&amp;run=1" data-w="s2">카운터보어 플랜지</a>
+                    <a href="cogni-studio-demo.html?sample=pocket&amp;run=1" data-w="s3">AL7075 포켓 플레이트</a>
+                    <span class="at-prompt__note" data-w="note">AI가 만든 답이라 틀릴 수 있습니다. 적은 내용은 Cloudflare나 구글의 AI로 보내지니 도면 내용과 개인정보는 적지 마세요.</span>
                 </div>
             </form>
         </section>
@@ -1911,11 +1924,6 @@
                                     <a href="contact.html" class="mb-menu-link text-display-1"><span class="text">도입문의</span></a>
                                 </div>
                             </li>
-                            <li>
-                                <div class="item">
-                                    <a href="ai-lab.html" class="mb-menu-link text-display-1"><span class="text">AI 시험실(내부용)</span></a>
-                                </div>
-                            </li>
                         </ul>
                     </div>
                     <div class="canvas_foot">
@@ -2020,6 +2028,7 @@
     })();
     </script>
     <script src="assets/js/atelier.js?v=20261230g"></script>
+    <script src="assets/js/home-chat.js?v=20261231a"></script>
     <script src="assets/js/axide-voice-ai.js?v=20261231c"></script>
     <script type="module" src="assets/js/rsi/page.js?v=20261230g"></script>
 

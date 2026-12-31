@@ -22,7 +22,7 @@ async function picture(env, request, wanted) {
   if (mine < 0) return fail("my_limit", 429);
   const all = await take(request, "pictures", PICTURES, DAY);
   if (all < 0) return fail("day_limit", 429);
-  const s = await ask(env, request, SCREEN, [{ role: "user", content: wanted }], 300, 1);
+  const s = await ask(env, request, SCREEN, [{ role: "user", content: wanted }], 300);
   const prompt = s.text.match(/^\s*OK:\s*(.+)/i)?.[1];
   if (!prompt) return s.text ? fail("filtered", 422) : fail("busy", 424, s.why);
   const form = new FormData();
@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
     }
     if (messages.at(-1).role !== "user") return fail("bad_messages", 400);
     if ((await take(request, "c-" + visitor(request), 20, 600)) < 0) return fail("slow_down", 429);
-    const r = await answer(env, request, messages, { page: "index.html", max: 900, only: b.only });
-    return r.reply ? json({ reply: r.reply, link: r.link, by: r.by, why: r.why }) : fail("busy", 424, r.why);
+    const r = await answer(env, request, messages, { page: "index.html", max: 900 });
+    return r.reply ? json({ reply: r.reply, link: r.link }) : fail("busy", 424, r.why);
   } catch { return fail("busy", 424); }
 }

@@ -7,7 +7,7 @@
 
 ## 주요 페이지 구성
 
-- `index.html` — Cogni-OS 메인 홈페이지 (그라디언트 에디션)
+- `index.html` — Cogni-OS 메인 홈페이지 (그라디언트 에디션). 첫 화면 입력창은 방문자가 쓰는 AI 채팅과 그림 만들기다. 화면은 `assets/js/home-chat.js`, 서버는 `functions/api/chat.js`, AI 연결과 답변 규칙은 `functions/lib/aria.js`(음성 안내 `functions/api/gemini.js`도 함께 씀). Cloudflare Workers AI(`AI` 연결)를 먼저 쓰고 안 되면 구글 Gemini를 쓴다. 엔비디아 무료 키는 내부 시험 전용이라 여기에 쓰지 않는다. 하루 한도: 답 200번, 그림 25장(한 사람 4장)
 - `index-v2.html` — 방산·에어갭 에디션 (비디오 히어로 & 헤더 v2)
 - `about.html` — 주식회사 액사이드(AXIDE Inc.) 기업 소개, 5개년 재무 로드맵, 리더십 & 기술자문단
 - `service.html` — Cogni-OS 8대 핵심 솔루션 & 3대 하드웨어/S/W 패키지 (`Sovereign Rack` / `Field Vault` / `Cogni-OS S/W`)
@@ -18,5 +18,5 @@
 - `blog-single.html` — 2026.12.10 방위산업기술 보호법 시행 및 Part Passport v1.0 암호학 아키텍처 백서
 - `contact.html` — 6주 파일럿 및 오프라인 현장 데모 시연 신청
 - `404.html` — 에어갭 보안 구역 안내
-- `ai-lab.html` — AI 시험실(내부용). 엔비디아 무료 엔드포인트를 내부에서 시험하는 잠긴 페이지. 서버 기능은 `functions/api/lab.js`이고, Cloudflare Pages 비밀 변수 `NVIDIA_API_KEY`와 `LAB_PASSWORD`(숫자판으로 누르는 번호, 숫자만 6~20자리)가 모두 있어야 열린다. 그림은 Cloudflare Workers AI가 만들며, Pages 설정의 Bindings에 `AI`라는 이름의 Workers AI 연결이 있어야 한다(하루 45장 제한). 엔비디아 약관상 내부 시험·평가에만 쓸 수 있으므로 잠금을 풀어 공개하지 않는다.
+- `ai-lab.html` — AI 시험실(내부용). 엔비디아 무료 엔드포인트를 내부에서 시험하는 잠긴 페이지. 메뉴에는 없고 주소를 직접 열어야 한다. 서버 기능은 `functions/api/lab.js`이고, Cloudflare Pages 비밀 변수 `NVIDIA_API_KEY`와 `LAB_PASSWORD`(숫자판으로 누르는 번호, 숫자만 6~20자리)가 모두 있어야 열린다. 그림은 Cloudflare Workers AI가 만들며, Pages 설정의 Bindings에 `AI`라는 이름의 Workers AI 연결이 있어야 한다(하루 45장 제한). 엔비디아 약관상 내부 시험·평가에만 쓸 수 있으므로 잠금을 풀어 공개하지 않는다.
 - `bio-research.html` / `finance.html` — 홈페이지는 정밀가공·방산만 다루므로 메뉴에서 뺐다. `_redirects`가 이 주소를 별도 사이트(axide-bio, axide-finance)로 넘기고, 두 사이트 링크는 모든 페이지 맨 아래 줄에만 둔다.
